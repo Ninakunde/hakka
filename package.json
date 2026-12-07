@@ -1,0 +1,14 @@
+{
+  "name": "hakka",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "i18n:report": "node --experimental-strip-types scripts/i18n-report.ts",
+    "size": "node --experimental-strip-types scripts/size.ts"
+  }
+}
