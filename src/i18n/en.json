@@ -1,0 +1,9 @@
+{
+  "letter.mode.post": "registered post",
+  "letter.mode.hand": "hand delivery",
+  "letter.mode.online": "the online RTI portal",
+  "letter.no_reply_by": "no reply received by {date}",
+  "letter.no_order_by": "no order passed by {date}",
+  "letter.fee_line": "I have paid the fee of Rs. {amount}.",
+  "letter.bpl_line": "I belong to the Below Poverty Line (BPL) category and am exempt from the fee. A copy of my BPL card is attached."
+}

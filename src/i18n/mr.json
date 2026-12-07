@@ -1,0 +1,9 @@
+{
+  "letter.mode.post": { "text": "नोंदणीकृत टपाल", "reviewed": false },
+  "letter.mode.hand": { "text": "प्रत्यक्ष हस्ते", "reviewed": false },
+  "letter.mode.online": { "text": "ऑनलाइन माहिती अधिकार पोर्टल", "reviewed": false },
+  "letter.no_reply_by": { "text": "{date} पर्यंत उत्तर मिळाले नाही", "reviewed": false },
+  "letter.no_order_by": { "text": "{date} पर्यंत आदेश पारित झाला नाही", "reviewed": false },
+  "letter.fee_line": { "text": "मी रु. {amount} शुल्क भरले आहे.", "reviewed": false },
+  "letter.bpl_line": { "text": "मी दारिद्र्य रेषेखालील (BPL) प्रवर्गातील असून मला शुल्कातून सूट आहे. माझ्या BPL कार्डाची प्रत सोबत जोडली आहे.", "reviewed": false }
+}

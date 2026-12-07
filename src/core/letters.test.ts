@@ -37,7 +37,7 @@ test('second appeal without a matching bench reports bench fields missing', () =
 });
 
 test('first appeal before any reply event reports reply_date missing', () => {
-  const c = apply(sampleCase(), { type: 'filed', date: '2027-01-01' });
+  const c = apply(sampleCase(), { type: 'filed', date: '2027-01-01', mode: 'hand' });
   expect(renderLetter('first_appeal', c, rules, '2027-01-05')).toEqual({ ok: false, missing: ['reply_date'] });
 });
 
@@ -79,5 +79,5 @@ test('toIcs has all-day start and an alarm', () => {
   );
   expect(ics).toContain('DTSTART;VALUE=DATE:20270204');
   expect(ics).toContain('BEGIN:VALARM');
-  expect(ics).toContain('SUMMARY:Reply due\, pension case');
+  expect(ics).toContain(String.raw`SUMMARY:Reply due\, pension case`);
 });
