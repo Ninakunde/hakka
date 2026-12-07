@@ -1,0 +1,108 @@
+import { createContext, type ComponentChildren } from 'preact';
+import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hooks';
+import type { Case } from '../../core/case';
+import { todayIST } from '../../core/dates';
+import { loadRules, type LoadedRules } from '../../core/snapshot';
+import type { CaseStore } from '../../core/store';
+import type { Lang, Localized, RulesSnapshot } from '../../core/types';
+import { hasUnreviewed, loc, t } from '../../i18n/t';
+
+export type AppDeps = { store: CaseStore; rules?: RulesSnapshot; today?: string; storage?: Storage };
+
+export type App = {
+  lang: Lang;
+  setLang(l: Lang): void;
+  tr(key: string, vars?: Record<string, string | number>): string;
+  lo(l: Localized): string;
+  /** True if any string rendered so far on this screen is unreviewed Marathi. */
+  screenUnreviewed(): boolean;
+  loaded: LoadedRules | null;
+  store: CaseStore;
+  storage: Storage;
+  cases: Case[];
+  refresh(): Promise<void>;
+  today: string;
+  lastBackupAt: string | null;
+  markBackedUp(): void;
+};
+
+const Ctx = createContext<App | null>(null);
+const LANG_KEY = 'hakka.lang';
+const BACKUP_KEY = 'hakka.lastBackup';
+
+export function AppProvider({ deps, children }: { deps: AppDeps; children: ComponentChildren }) {
+  const storage = deps.storage ?? localStorage;
+  const [lang, setLangState] = useState<Lang>(storage.getItem(LANG_KEY) === 'en' ? 'en' : 'mr');
+  const [loaded, setLoaded] = useState<LoadedRules | null>(deps.rules ? { rules: deps.rules, source: 'bundled' } : null);
+  const [cases, setCases] = useState<Case[]>([]);
+  const [lastBackupAt, setLastBackup] = useState<string | null>(storage.getItem(BACKUP_KEY));
+  const used = useRef(new Set<string>());
+  used.current = new Set();
+  const today = deps.today ?? todayIST();
+
+  useEffect(() => {
+    if (!deps.rules) loadRules().then(setLoaded);
+  }, []);
+  const refresh = useCallback(async () => setCases(await deps.store.list()), [deps.store]);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const app: App = {
+    lang,
+    setLang(l) {
+      storage.setItem(LANG_KEY, l);
+      setLangState(l);
+    },
+    tr(key, vars) {
+      used.current.add(key);
+      return t(key, lang, vars);
+    },
+    lo: (l) => loc(l, lang),
+    screenUnreviewed: () => hasUnreviewed([...used.current], lang),
+    loaded,
+    store: deps.store,
+    storage,
+    cases,
+    refresh,
+    today,
+    lastBackupAt,
+    markBackedUp() {
+      storage.setItem(BACKUP_KEY, today);
+      setLastBackup(today);
+    },
+  };
+  return <Ctx.Provider value={app}>{children}</Ctx.Provider>;
+}
+
+export function useApp(): App {
+  const a = useContext(Ctx);
+  if (!a) throw new Error('useApp outside AppProvider');
+  return a;
+}
+
+/** Current hash route, e.g. '/case/abc'. */
+export function useRoute(): [string, (to: string) => void] {
+  const read = () => location.hash.replace(/^#/, '') || '/';
+  const [path, setPath] = useState(read());
+  useEffect(() => {
+    const on = () => setPath(read());
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return [path, (to) => {
+    location.hash = to;
+    setPath(to);
+  }];
+}
+
+export function download(filename: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

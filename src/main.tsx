@@ -1,3 +1,6 @@
 import { render } from 'preact';
+import { App } from './ui/App';
+import { idbStore } from './core/store';
+import './style.css';
 
-render(<p>Hakka</p>, document.getElementById('app')!);
+render(<App deps={{ store: idbStore() }} />, document.getElementById('app')!);

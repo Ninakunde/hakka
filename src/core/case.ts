@@ -152,3 +152,10 @@ export function nextDeadline(c: Case, rules: RulesSnapshot, today: string): Dead
 export function rulesChangedSinceFiling(c: Case, rules: RulesSnapshot): boolean {
   return c.rulesVersionAtFiling !== undefined && c.rulesVersionAtFiling !== rules.version;
 }
+
+/** Cases ordered by how soon their next deadline is; cases with no deadline last. */
+export function sortByDue(cases: Case[], rules: RulesSnapshot, today: string): { c: Case; d: Deadline | null }[] {
+  return cases
+    .map((c) => ({ c, d: nextDeadline(c, rules, today) }))
+    .sort((a, b) => (a.d?.daysLeft ?? Infinity) - (b.d?.daysLeft ?? Infinity));
+}

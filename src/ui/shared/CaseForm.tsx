@@ -1,0 +1,126 @@
+import type { Case } from '../../core/case';
+import type { Lang, ProblemTemplate } from '../../core/types';
+import { useApp } from './useApp';
+
+export type Draft = Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'events'>;
+
+export function emptyDraft(problemId: string, lang: Lang): Draft {
+  return {
+    problemId,
+    applicant: { name: '', address: '', district: '', phone: '', isBpl: false },
+    authority: { officeName: '', address: '' },
+    infoRequested: [],
+    letterLang: lang,
+    flags: { viaApio: false, lifeOrLiberty: false },
+  };
+}
+
+export function ProblemGrid({ onPick }: { onPick: (p: ProblemTemplate) => void }) {
+  const app = useApp();
+  return (
+    <div class="grid">
+      {app.loaded?.rules.problems.map((p) => (
+        <button key={p.id} class="tile" onClick={() => onPick(p)}>
+          <span class="icon" aria-hidden="true">{p.icon}</span>
+          {app.lo(p.name)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Field(props: { label: string; value: string; onInput: (v: string) => void; multiline?: boolean; hint?: string; name: string }) {
+  return (
+    <label class="field">
+      <span>{props.label}</span>
+      {props.hint && <small>{props.hint}</small>}
+      {props.multiline ? (
+        <textarea name={props.name} value={props.value} onInput={(e) => props.onInput(e.currentTarget.value)} rows={3} />
+      ) : (
+        <input name={props.name} value={props.value} onInput={(e) => props.onInput(e.currentTarget.value)} />
+      )}
+    </label>
+  );
+}
+
+function Check(props: { label: string; checked: boolean; onChange: (v: boolean) => void; name: string; hint?: string }) {
+  return (
+    <label class="check">
+      <input type="checkbox" name={props.name} checked={props.checked} onChange={(e) => props.onChange(e.currentTarget.checked)} />
+      <span>
+        {props.label}
+        {props.hint && <small> {props.hint}</small>}
+      </span>
+    </label>
+  );
+}
+
+export function DetailsFields({ d, set }: { d: Draft; set: (d: Draft) => void }) {
+  const app = useApp();
+  const problem = app.loaded?.rules.problems.find((p) => p.id === d.problemId);
+  const ap = (k: keyof Draft['applicant'], v: string | boolean) => set({ ...d, applicant: { ...d.applicant, [k]: v } });
+  const au = (k: keyof Draft['authority'], v: string) => set({ ...d, authority: { ...d.authority, [k]: v } });
+  const fl = (k: keyof Draft['flags'], v: boolean) => set({ ...d, flags: { ...d.flags, [k]: v } });
+  return (
+    <div class="form">
+      <h2>{app.tr('form.about_you')}</h2>
+      <Field name="name" label={app.tr('field.applicant_name')} value={d.applicant.name} onInput={(v) => ap('name', v)} />
+      <Field name="address" multiline label={app.tr('field.applicant_address')} value={d.applicant.address} onInput={(v) => ap('address', v)} />
+      <Field name="district" label={app.tr('field.district')} value={d.applicant.district} onInput={(v) => ap('district', v)} />
+      <Field name="phone" label={app.tr('field.applicant_phone')} value={d.applicant.phone ?? ''} onInput={(v) => ap('phone', v)} />
+      <Check name="bpl" label={app.tr('form.bpl')} checked={d.applicant.isBpl} onChange={(v) => ap('isBpl', v)} />
+      <h2>{app.tr('form.which_office')}</h2>
+      <Field
+        name="office"
+        label={app.tr('field.office_name')}
+        hint={problem ? app.lo(problem.officeTypeHint) : undefined}
+        value={d.authority.officeName}
+        onInput={(v) => au('officeName', v)}
+      />
+      <Field name="office_address" multiline label={app.tr('field.office_address')} value={d.authority.address} onInput={(v) => au('address', v)} />
+      <Check name="life" label={app.tr('form.life_liberty')} hint={app.tr('form.life_liberty_hint')} checked={d.flags.lifeOrLiberty} onChange={(v) => fl('lifeOrLiberty', v)} />
+      <Check name="apio" label={app.tr('form.via_apio')} hint={app.tr('form.via_apio_hint')} checked={d.flags.viaApio} onChange={(v) => fl('viaApio', v)} />
+      <fieldset class="choice">
+        <legend>{app.tr('form.letter_lang')}</legend>
+        {(['mr', 'en'] as const).map((l) => (
+          <label key={l}>
+            <input type="radio" name="letterLang" checked={d.letterLang === l} onChange={() => set({ ...d, letterLang: l })} />
+            {l === 'mr' ? 'मराठी' : 'English'}
+          </label>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
+
+export function QuestionsFields({ d, set }: { d: Draft; set: (d: Draft) => void }) {
+  const app = useApp();
+  const problem = app.loaded?.rules.problems.find((p) => p.id === d.problemId);
+  const text = d.infoRequested.join('\n');
+  const add = (q: string) => !d.infoRequested.includes(q) && set({ ...d, infoRequested: [...d.infoRequested.filter((x) => x.trim()), q] });
+  return (
+    <div class="form">
+      <h2>{app.tr('form.what_info')}</h2>
+      <p class="small">{app.tr('form.what_info_hint')}</p>
+      <div class="chips">
+        {problem?.suggestedQuestions.map((q, i) => {
+          const s = d.letterLang === 'mr' ? q.mr : q.en;
+          return (
+            <button key={i} class="chip" onClick={() => add(s)}>
+              + {s}
+            </button>
+          );
+        })}
+      </div>
+      <label class="field">
+        <span>{app.tr('field.info_requested')}</span>
+        <textarea
+          name="questions"
+          rows={6}
+          value={text}
+          onInput={(e) => set({ ...d, infoRequested: e.currentTarget.value.split('\n') })}
+        />
+      </label>
+    </div>
+  );
+}

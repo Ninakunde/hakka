@@ -1,9 +1,590 @@
 {
-  "letter.mode.post": { "text": "नोंदणीकृत टपाल", "reviewed": false },
-  "letter.mode.hand": { "text": "प्रत्यक्ष हस्ते", "reviewed": false },
-  "letter.mode.online": { "text": "ऑनलाइन माहिती अधिकार पोर्टल", "reviewed": false },
-  "letter.no_reply_by": { "text": "{date} पर्यंत उत्तर मिळाले नाही", "reviewed": false },
-  "letter.no_order_by": { "text": "{date} पर्यंत आदेश पारित झाला नाही", "reviewed": false },
-  "letter.fee_line": { "text": "मी रु. {amount} शुल्क भरले आहे.", "reviewed": false },
-  "letter.bpl_line": { "text": "मी दारिद्र्य रेषेखालील (BPL) प्रवर्गातील असून मला शुल्कातून सूट आहे. माझ्या BPL कार्डाची प्रत सोबत जोडली आहे.", "reviewed": false }
+ "letter.mode.post": {
+  "text": "नोंदणीकृत टपाल",
+  "reviewed": false
+ },
+ "letter.mode.hand": {
+  "text": "प्रत्यक्ष हस्ते",
+  "reviewed": false
+ },
+ "letter.mode.online": {
+  "text": "ऑनलाइन माहिती अधिकार पोर्टल",
+  "reviewed": false
+ },
+ "letter.no_reply_by": {
+  "text": "{date} पर्यंत उत्तर मिळाले नाही",
+  "reviewed": false
+ },
+ "letter.no_order_by": {
+  "text": "{date} पर्यंत आदेश पारित झाला नाही",
+  "reviewed": false
+ },
+ "letter.fee_line": {
+  "text": "मी रु. {amount} शुल्क भरले आहे.",
+  "reviewed": false
+ },
+ "letter.bpl_line": {
+  "text": "मी दारिद्र्य रेषेखालील (BPL) प्रवर्गातील असून मला शुल्कातून सूट आहे. माझ्या BPL कार्डाची प्रत सोबत जोडली आहे.",
+  "reviewed": false
+ },
+ "backup.bad_file": {
+  "text": "ही Hakka बॅकअप फाइल नाही. काहीही बदलले नाही.",
+  "reviewed": false
+ },
+ "backup.export": {
+  "text": "माझ्या प्रकरणांचा बॅकअप घ्या",
+  "reviewed": false
+ },
+ "backup.import": {
+  "text": "बॅकअपमधून परत आणा",
+  "reviewed": false
+ },
+ "backup.nag": {
+  "text": "तुमची प्रकरणे फक्त या फोनवर जतन आहेत. बॅकअप घ्या आणि तो स्वतःला पाठवा (उदा. व्हॉट्सॲपवर).",
+  "reviewed": false
+ },
+ "backup.result": {
+  "text": "परत आणले: {added} नवीन, {updated} अद्ययावत, {skipped} वगळले.",
+  "reviewed": false
+ },
+ "case.add_calendar": {
+  "text": "कॅलेंडरमध्ये जोडा",
+  "reviewed": false
+ },
+ "case.history": {
+  "text": "इतिहास",
+  "reviewed": false
+ },
+ "case.not_found": {
+  "text": "प्रकरण सापडले नाही",
+  "reviewed": false
+ },
+ "case.rules_changed": {
+  "text": "तुम्ही अर्ज केल्यानंतर नियम बदलले आहेत. कृपया हे दिनांक तपासा.",
+  "reviewed": false
+ },
+ "case.stage": {
+  "text": "टप्पा",
+  "reviewed": false
+ },
+ "case.what_happened": {
+  "text": "काय झाले?",
+  "reviewed": false
+ },
+ "deadline.days_left": {
+  "text": "{n} दिवस बाकी",
+  "reviewed": false
+ },
+ "deadline.explain": {
+  "text": "{from} पासून \"{rule}\" या नियमानुसार मोजले (शेवटची तपासणी {verified}).",
+  "reviewed": false
+ },
+ "deadline.overdue": {
+  "text": "{n} दिवस उशीर",
+  "reviewed": false
+ },
+ "deadline.today": {
+  "text": "आज शेवटचा दिवस",
+  "reviewed": false
+ },
+ "deadline.kind.reply": {
+  "text": "उत्तराची मुदत",
+  "reviewed": false
+ },
+ "deadline.kind.first_appeal": {
+  "text": "प्रथम अपिलाचा शेवटचा दिवस",
+  "reviewed": false
+ },
+ "deadline.kind.faa_decision": {
+  "text": "अपील निर्णयाची मुदत",
+  "reviewed": false
+ },
+ "deadline.kind.second_appeal": {
+  "text": "द्वितीय अपिलाचा शेवटचा दिवस",
+  "reviewed": false
+ },
+ "field.applicant_name": {
+  "text": "तुमचे पूर्ण नाव",
+  "reviewed": false
+ },
+ "field.applicant_address": {
+  "text": "तुमचा पत्ता",
+  "reviewed": false
+ },
+ "field.applicant_phone": {
+  "text": "फोन (ऐच्छिक)",
+  "reviewed": false
+ },
+ "field.district": {
+  "text": "जिल्हा",
+  "reviewed": false
+ },
+ "field.info_requested": {
+  "text": "तुम्हाला हवी असलेली माहिती (प्रत्येक ओळीत एक)",
+  "reviewed": false
+ },
+ "field.office_name": {
+  "text": "कार्यालयाचे नाव",
+  "reviewed": false
+ },
+ "field.office_address": {
+  "text": "कार्यालयाचा पत्ता",
+  "reviewed": false
+ },
+ "field.date_today": {
+  "text": "आजचा दिनांक",
+  "reviewed": false
+ },
+ "field.filed_date": {
+  "text": "माहिती अधिकार अर्ज दाखल केल्याचा दिनांक",
+  "reviewed": false
+ },
+ "field.filed_mode": {
+  "text": "अर्ज कसा दाखल केला",
+  "reviewed": false
+ },
+ "field.reply_date": {
+  "text": "उत्तराचा दिनांक (किंवा उत्तर आले नाही असे नोंदवा)",
+  "reviewed": false
+ },
+ "field.first_appeal_date": {
+  "text": "प्रथम अपील दाखल केल्याचा दिनांक",
+  "reviewed": false
+ },
+ "field.faa_order_date": {
+  "text": "अपील आदेशाचा दिनांक (किंवा आदेश आला नाही असे नोंदवा)",
+  "reviewed": false
+ },
+ "field.fee_line": {
+  "text": "शुल्क",
+  "reviewed": false
+ },
+ "field.bpl_line": {
+  "text": "दारिद्र्य रेषेखालील स्थिती",
+  "reviewed": false
+ },
+ "field.bench_name": {
+  "text": "तुमच्या जिल्ह्यासाठी माहिती आयोगाचे कार्यालय",
+  "reviewed": false
+ },
+ "field.bench_address": {
+  "text": "माहिती आयोगाचा पत्ता",
+  "reviewed": false
+ },
+ "field.letter_template": {
+  "text": "पत्राचा नमुना (ॲपमध्ये उपलब्ध नाही)",
+  "reviewed": false
+ },
+ "form.about_you": {
+  "text": "तुमच्याबद्दल",
+  "reviewed": false
+ },
+ "form.bpl": {
+  "text": "माझ्याकडे दारिद्र्य रेषेखालील (BPL) कार्ड आहे",
+  "reviewed": false
+ },
+ "form.date": {
+  "text": "दिनांक",
+  "reviewed": false
+ },
+ "form.how_filed": {
+  "text": "कसा पाठवला?",
+  "reviewed": false
+ },
+ "form.letter_lang": {
+  "text": "पत्राची भाषा",
+  "reviewed": false
+ },
+ "form.life_liberty": {
+  "text": "हे एखाद्याच्या जीवनाशी किंवा स्वातंत्र्याशी संबंधित आहे",
+  "reviewed": false
+ },
+ "form.life_liberty_hint": {
+  "text": "(फक्त तातडीच्या प्रकरणांसाठी, उदा. कोणाचा जीव धोक्यात आहे)",
+  "reviewed": false
+ },
+ "form.not_satisfied": {
+  "text": "समाधानी नाही",
+  "reviewed": false
+ },
+ "form.note": {
+  "text": "टीप (ऐच्छिक)",
+  "reviewed": false
+ },
+ "form.photo": {
+  "text": "पत्राचा फोटो (ऐच्छिक, या फोनवरच राहील)",
+  "reviewed": false
+ },
+ "form.satisfied": {
+  "text": "समाधानी",
+  "reviewed": false
+ },
+ "form.satisfied_q": {
+  "text": "तुम्ही मागितलेले मिळाले का?",
+  "reviewed": false
+ },
+ "form.via_apio": {
+  "text": "सहाय्यक जन माहिती अधिकाऱ्यामार्फत दाखल",
+  "reviewed": false
+ },
+ "form.via_apio_hint": {
+  "text": "(उप-कार्यालयात दिला जो पुढे पाठवतो)",
+  "reviewed": false
+ },
+ "form.what_info": {
+  "text": "तुम्हाला काय जाणून घ्यायचे आहे?",
+  "reviewed": false
+ },
+ "form.what_info_hint": {
+  "text": "सूचना जोडण्यासाठी त्यावर टॅप करा, किंवा स्वतः लिहा. तथ्ये आणि कागदपत्रांच्या प्रती मागा.",
+  "reviewed": false
+ },
+ "form.which_office": {
+  "text": "माहिती कोणत्या कार्यालयाकडे आहे?",
+  "reviewed": false
+ },
+ "help.intro": {
+  "text": "मोफत कायदेशीर मदत उपलब्ध आहे. या सेवा अर्ज करण्यास किंवा पाठपुरावा करण्यास मदत करू शकतात.",
+  "reviewed": false
+ },
+ "help.title": {
+  "text": "मदत मिळवा",
+  "reviewed": false
+ },
+ "home.empty": {
+  "text": "अजून कोणतेही प्रकरण नाही. एखादा लाभ अडकला की नवीन प्रकरण सुरू करा.",
+  "reviewed": false
+ },
+ "home.help": {
+  "text": "मदत",
+  "reviewed": false
+ },
+ "home.myscheme": {
+  "text": "पात्र आहात का याची खात्री नाही? myScheme वर तपासा",
+  "reviewed": false
+ },
+ "home.new_case": {
+  "text": "नवीन प्रकरण",
+  "reviewed": false
+ },
+ "home.ngo_mode": {
+  "text": "स्वयंसेवी संस्था कार्यकर्ता मोड",
+  "reviewed": false
+ },
+ "home.settings": {
+  "text": "सेटिंग्ज",
+  "reviewed": false
+ },
+ "home.title": {
+  "text": "माझी प्रकरणे",
+  "reviewed": false
+ },
+ "home.unnamed": {
+  "text": "(नाव नाही)",
+  "reviewed": false
+ },
+ "letter.missing_intro": {
+  "text": "पत्र अजून तयार होऊ शकत नाही. कृपया हे भरा:",
+  "reviewed": false
+ },
+ "letter.pdf_hint": {
+  "text": "PDF म्हणून जतन करण्यासाठी, प्रिंट निवडा आणि नंतर \"Save as PDF\" निवडा.",
+  "reviewed": false
+ },
+ "letter.print": {
+  "text": "प्रिंट करा",
+  "reviewed": false
+ },
+ "letter.share": {
+  "text": "शेअर करा (व्हॉट्सॲप इ.)",
+  "reviewed": false
+ },
+ "letter.view_rti": {
+  "text": "माहिती अधिकार अर्ज पहा",
+  "reviewed": false
+ },
+ "letter.draft.rti_application": {
+  "text": "माहिती अधिकार अर्ज तयार करा",
+  "reviewed": false
+ },
+ "letter.draft.first_appeal": {
+  "text": "प्रथम अपील तयार करा",
+  "reviewed": false
+ },
+ "letter.draft.second_appeal": {
+  "text": "द्वितीय अपील तयार करा",
+  "reviewed": false
+ },
+ "new.make_letter": {
+  "text": "जतन करा आणि पुढे जा",
+  "reviewed": false
+ },
+ "new.step": {
+  "text": "पायरी {n} / {total}",
+  "reviewed": false
+ },
+ "new.title": {
+  "text": "नवीन प्रकरण",
+  "reviewed": false
+ },
+ "new.what_stuck": {
+  "text": "काय अडकले आहे?",
+  "reviewed": false
+ },
+ "ngo.backup": {
+  "text": "प्रकरणे एका फोनवरून दुसऱ्या फोनवर न्या",
+  "reviewed": false
+ },
+ "ngo.check_manually": {
+  "text": "स्वतः तपासा: शेवटच्या दिवशी सुट्टी, दुसऱ्या कार्यालयाकडे हस्तांतरण, शुल्क भरण्याची वाट पाहण्यात गेलेला वेळ. ॲप हे मोजत नाही.",
+  "reviewed": false
+ },
+ "ngo.filter": {
+  "text": "दाखवा",
+  "reviewed": false
+ },
+ "ngo.guide": {
+  "text": "सविस्तर मार्गदर्शक",
+  "reviewed": false
+ },
+ "ngo.next_due": {
+  "text": "पुढील मुदत",
+  "reviewed": false
+ },
+ "ngo.problem": {
+  "text": "समस्या",
+  "reviewed": false
+ },
+ "ngo.rule_detail": {
+  "text": "नियम आणि स्रोत",
+  "reviewed": false
+ },
+ "ngo.source": {
+  "text": "स्रोत",
+  "reviewed": false
+ },
+ "ngo.title": {
+  "text": "सर्व प्रकरणे",
+  "reviewed": false
+ },
+ "ngo.status.all": {
+  "text": "सर्व",
+  "reviewed": false
+ },
+ "ngo.status.overdue": {
+  "text": "उशीर झालेले",
+  "reviewed": false
+ },
+ "ngo.status.due_today": {
+  "text": "आज मुदत",
+  "reviewed": false
+ },
+ "ngo.status.due_soon": {
+  "text": "लवकरच मुदत",
+  "reviewed": false
+ },
+ "ngo.status.safe": {
+  "text": "पुरेसा वेळ",
+  "reviewed": false
+ },
+ "pin.enter": {
+  "text": "तुमचा ४ अंकी पिन टाका",
+  "reviewed": false
+ },
+ "pin.invalid": {
+  "text": "पिन नेमका ४ अंकी असावा.",
+  "reviewed": false
+ },
+ "pin.remove": {
+  "text": "पिन काढा",
+  "reviewed": false
+ },
+ "pin.removed": {
+  "text": "पिन काढला.",
+  "reviewed": false
+ },
+ "pin.set": {
+  "text": "पिन ठेवा",
+  "reviewed": false
+ },
+ "pin.set_done": {
+  "text": "पिन ठेवला. पुढच्या वेळी ॲप उघडताना विचारला जाईल.",
+  "reviewed": false
+ },
+ "pin.title": {
+  "text": "पिनने माझी प्रकरणे लपवा",
+  "reviewed": false
+ },
+ "pin.unlock": {
+  "text": "उघडा",
+  "reviewed": false
+ },
+ "pin.warning": {
+  "text": "यामुळे तुमचा फोन वापरणाऱ्या इतरांपासून तुमची प्रकरणे लपतात. ही मजबूत सुरक्षा नाही.",
+  "reviewed": false
+ },
+ "pin.wrong": {
+  "text": "चुकीचा पिन.",
+  "reviewed": false
+ },
+ "settings.title": {
+  "text": "सेटिंग्ज",
+  "reviewed": false
+ },
+ "ui.back": {
+  "text": "मागे",
+  "reviewed": false
+ },
+ "ui.cancel": {
+  "text": "रद्द करा",
+  "reviewed": false
+ },
+ "ui.data_as_of": {
+  "text": "नियमांची माहिती {date} नुसार",
+  "reviewed": false
+ },
+ "ui.loading": {
+  "text": "लोड होत आहे…",
+  "reviewed": false
+ },
+ "ui.next": {
+  "text": "पुढे",
+  "reviewed": false
+ },
+ "ui.not_legal_advice": {
+  "text": "हे ॲप पत्र तयार करण्यास मदत करते. हा कायदेशीर सल्ला नाही.",
+  "reviewed": false
+ },
+ "ui.placeholder_banner": {
+  "text": "चाचणी माहिती: येथील मुदती आणि शुल्क अजून खरे नाहीत. खऱ्या प्रकरणासाठी वापरू नका.",
+  "reviewed": false
+ },
+ "ui.prev": {
+  "text": "मागे",
+  "reviewed": false
+ },
+ "ui.save": {
+  "text": "जतन करा",
+  "reviewed": false
+ },
+ "ui.translation_checking": {
+  "text": "या स्क्रीनवरील काही मराठी मजकूर अजून तपासला जात आहे.",
+  "reviewed": false
+ },
+ "stage.draft": {
+  "text": "अजून दाखल केले नाही",
+  "reviewed": false
+ },
+ "stage.awaiting_reply": {
+  "text": "उत्तराची प्रतीक्षा",
+  "reviewed": false
+ },
+ "stage.reply_ok": {
+  "text": "समाधानकारक उत्तर मिळाले",
+  "reviewed": false
+ },
+ "stage.can_first_appeal": {
+  "text": "प्रथम अपिलासाठी तयार",
+  "reviewed": false
+ },
+ "stage.awaiting_faa": {
+  "text": "अपील निर्णयाची प्रतीक्षा",
+  "reviewed": false
+ },
+ "stage.faa_ok": {
+  "text": "अपील निकाली निघाले",
+  "reviewed": false
+ },
+ "stage.can_second_appeal": {
+  "text": "द्वितीय अपिलासाठी तयार",
+  "reviewed": false
+ },
+ "stage.awaiting_commission": {
+  "text": "माहिती आयोगाकडे",
+  "reviewed": false
+ },
+ "stage.closed": {
+  "text": "बंद",
+  "reviewed": false
+ },
+ "next.draft": {
+  "text": "माहिती अधिकार अर्ज तयार करा, दाखल करा आणि नंतर \"दाखल केला\" वर टॅप करा.",
+  "reviewed": false
+ },
+ "next.awaiting_reply": {
+  "text": "उत्तराची वाट पहा. खालील दिनांकापर्यंत उत्तर आले नाही तर \"उत्तर आले नाही\" नोंदवा.",
+  "reviewed": false
+ },
+ "next.reply_ok": {
+  "text": "छान. तुम्ही प्रकरण बंद करू शकता.",
+  "reviewed": false
+ },
+ "next.can_first_appeal": {
+  "text": "खालील दिनांकापूर्वी प्रथम अपील दाखल करा.",
+  "reviewed": false
+ },
+ "next.awaiting_faa": {
+  "text": "अपील निर्णयाची वाट पहा. खालील दिनांकापर्यंत निर्णय आला नाही तर \"निर्णय आला नाही\" नोंदवा.",
+  "reviewed": false
+ },
+ "next.faa_ok": {
+  "text": "छान. तुम्ही प्रकरण बंद करू शकता.",
+  "reviewed": false
+ },
+ "next.can_second_appeal": {
+  "text": "खालील दिनांकापूर्वी माहिती आयोगाकडे द्वितीय अपील दाखल करा.",
+  "reviewed": false
+ },
+ "next.awaiting_commission": {
+  "text": "आयोग सुनावणी ठेवेल. सर्व पत्रे तयार ठेवा.",
+  "reviewed": false
+ },
+ "next.closed": {
+  "text": "हे प्रकरण बंद आहे.",
+  "reviewed": false
+ },
+ "event.filed": {
+  "text": "दाखल केला",
+  "reviewed": false
+ },
+ "event.reply_received": {
+  "text": "उत्तर मिळाले",
+  "reviewed": false
+ },
+ "event.no_reply_marked": {
+  "text": "उत्तर आले नाही",
+  "reviewed": false
+ },
+ "event.first_appeal_filed": {
+  "text": "प्रथम अपील दाखल केले",
+  "reviewed": false
+ },
+ "event.faa_order_received": {
+  "text": "अपील निर्णय मिळाला",
+  "reviewed": false
+ },
+ "event.faa_no_decision_marked": {
+  "text": "निर्णय आला नाही",
+  "reviewed": false
+ },
+ "event.second_appeal_filed": {
+  "text": "द्वितीय अपील दाखल केले",
+  "reviewed": false
+ },
+ "event.closed": {
+  "text": "प्रकरण बंद करा",
+  "reviewed": false
+ },
+ "error.not_allowed": {
+  "text": "या टप्प्यावर ही पायरी शक्य नाही.",
+  "reviewed": false
+ },
+ "error.before_previous": {
+  "text": "हा दिनांक मागील पायरीच्या आधीचा आहे. कृपया तपासा.",
+  "reviewed": false
+ },
+ "error.in_future": {
+  "text": "दिनांक भविष्यातील असू शकत नाही.",
+  "reviewed": false
+ }
 }
