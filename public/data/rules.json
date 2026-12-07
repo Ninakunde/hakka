@@ -1,0 +1,302 @@
+{
+ "version": 0,
+ "publishedAt": "2026-12-07",
+ "deadlineRules": [
+  {
+   "id": "pio_reply",
+   "days": 10,
+   "label": {
+    "en": "Reply from the Public Information Officer",
+    "mr": "जन माहिती अधिकाऱ्याचे उत्तर"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "pio_reply_via_apio",
+   "days": 15,
+   "label": {
+    "en": "Reply when filed through an Assistant PIO",
+    "mr": "सहाय्यक जन माहिती अधिकाऱ्यामार्फत दाखल केल्यास उत्तर"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "pio_reply_life_liberty",
+   "hours": 48,
+   "label": {
+    "en": "Reply in a life or liberty case",
+    "mr": "जीवन किंवा स्वातंत्र्याशी संबंधित प्रकरणात उत्तर"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "first_appeal_window",
+   "days": 20,
+   "label": {
+    "en": "Time to file the first appeal",
+    "mr": "प्रथम अपील दाखल करण्याची मुदत"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "faa_decision",
+   "days": 12,
+   "label": {
+    "en": "First appellate authority's decision",
+    "mr": "प्रथम अपिलीय अधिकाऱ्याचा निर्णय"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "faa_decision_extended",
+   "days": 18,
+   "label": {
+    "en": "First appellate decision (extended)",
+    "mr": "प्रथम अपिलीय निर्णय (वाढीव मुदत)"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "second_appeal_window",
+   "days": 40,
+   "label": {
+    "en": "Time to file the second appeal",
+    "mr": "द्वितीय अपील दाखल करण्याची मुदत"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  }
+ ],
+ "fees": [
+  {
+   "id": "rti_application",
+   "amountInr": 7,
+   "bplExempt": true,
+   "howToPay": {
+    "en": "Placeholder: payment method not yet verified",
+    "mr": "तात्पुरते: शुल्क भरण्याची पद्धत अद्याप तपासलेली नाही"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "first_appeal",
+   "amountInr": 7,
+   "bplExempt": true,
+   "howToPay": {
+    "en": "Placeholder: payment method not yet verified",
+    "mr": "तात्पुरते: शुल्क भरण्याची पद्धत अद्याप तपासलेली नाही"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "id": "second_appeal",
+   "amountInr": 7,
+   "bplExempt": true,
+   "howToPay": {
+    "en": "Placeholder: payment method not yet verified",
+    "mr": "तात्पुरते: शुल्क भरण्याची पद्धत अद्याप तपासलेली नाही"
+   },
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  }
+ ],
+ "letters": [
+  {
+   "kind": "rti_application",
+   "lang": "en",
+   "body": "To,\nThe Public Information Officer,\n{{office_name}},\n{{office_address}}\n\nSubject: Application for information under the Right to Information Act, 2005\n\nApplicant: {{applicant_name}}\nAddress: {{applicant_address}}\nPhone: {{applicant_phone}}\n\nInformation required:\n{{info_requested}}\n\n{{fee_line}}{{bpl_line}}\n\nDate: {{date_today}}\nSignature: ____________\n{{applicant_name}}",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "kind": "rti_application",
+   "lang": "mr",
+   "body": "प्रति,\nजन माहिती अधिकारी,\n{{office_name}},\n{{office_address}}\n\nविषय: माहितीचा अधिकार अधिनियम, २००५ अन्वये माहिती मिळण्याबाबत अर्ज\n\nअर्जदार: {{applicant_name}}\nपत्ता: {{applicant_address}}\nदूरध्वनी: {{applicant_phone}}\n\nआवश्यक माहिती:\n{{info_requested}}\n\n{{fee_line}}{{bpl_line}}\n\nदिनांक: {{date_today}}\nस्वाक्षरी: ____________\n{{applicant_name}}",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "kind": "first_appeal",
+   "lang": "en",
+   "body": "To,\nThe First Appellate Authority,\n{{office_name}},\n{{office_address}}\n\nSubject: First appeal under Section 19(1) of the Right to Information Act, 2005\n\nAppellant: {{applicant_name}}\nAddress: {{applicant_address}}\n\nI filed an RTI application on {{filed_date}} by {{filed_mode}}. Reply: {{reply_date}}.\n\nInformation sought:\n{{info_requested}}\n\nI request that the information be provided.\n\n{{fee_line}}{{bpl_line}}\n\nDate: {{date_today}}\nSignature: ____________",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "kind": "first_appeal",
+   "lang": "mr",
+   "body": "प्रति,\nप्रथम अपिलीय अधिकारी,\n{{office_name}},\n{{office_address}}\n\nविषय: माहितीचा अधिकार अधिनियम, २००५ च्या कलम १९(१) अन्वये प्रथम अपील\n\nअपीलकर्ता: {{applicant_name}}\nपत्ता: {{applicant_address}}\n\nमी दिनांक {{filed_date}} रोजी {{filed_mode}} द्वारे माहिती अधिकार अर्ज दाखल केला. उत्तर: {{reply_date}}.\n\nमागितलेली माहिती:\n{{info_requested}}\n\nसदर माहिती मिळावी अशी विनंती आहे.\n\n{{fee_line}}{{bpl_line}}\n\nदिनांक: {{date_today}}\nस्वाक्षरी: ____________",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "kind": "second_appeal",
+   "lang": "en",
+   "body": "To,\n{{bench_name}},\n{{bench_address}}\n\nSubject: Second appeal under Section 19(3) of the Right to Information Act, 2005\n\nAppellant: {{applicant_name}}\nAddress: {{applicant_address}}\nPublic authority: {{office_name}}, {{office_address}}\n\nRTI application filed: {{filed_date}}\nFirst appeal filed: {{first_appeal_date}}\nFirst appellate order: {{faa_order_date}}\n\nInformation sought:\n{{info_requested}}\n\n{{fee_line}}{{bpl_line}}\n\nDate: {{date_today}}\nSignature: ____________",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  },
+  {
+   "kind": "second_appeal",
+   "lang": "mr",
+   "body": "प्रति,\n{{bench_name}},\n{{bench_address}}\n\nविषय: माहितीचा अधिकार अधिनियम, २००५ च्या कलम १९(३) अन्वये द्वितीय अपील\n\nअपीलकर्ता: {{applicant_name}}\nपत्ता: {{applicant_address}}\nसार्वजनिक प्राधिकरण: {{office_name}}, {{office_address}}\n\nमाहिती अधिकार अर्ज दाखल: {{filed_date}}\nप्रथम अपील दाखल: {{first_appeal_date}}\nप्रथम अपिलीय आदेश: {{faa_order_date}}\n\nमागितलेली माहिती:\n{{info_requested}}\n\n{{fee_line}}{{bpl_line}}\n\nदिनांक: {{date_today}}\nस्वाक्षरी: ____________",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  }
+ ],
+ "benches": [
+  {
+   "id": "placeholder",
+   "name": {
+    "en": "PLACEHOLDER bench (not real)",
+    "mr": "तात्पुरते खंडपीठ (खरे नाही)"
+   },
+   "address": {
+    "en": "Address not yet verified",
+    "mr": "पत्ता अद्याप तपासलेला नाही"
+   },
+   "districts": [
+    "Pune"
+   ],
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  }
+ ],
+ "problems": [
+  {
+   "id": "pension",
+   "icon": "👵",
+   "name": {
+    "en": "Pension stopped or not paid",
+    "mr": "पेन्शन बंद झाली / मिळाली नाही"
+   },
+   "officeTypeHint": {
+    "en": "Usually the Tehsil office (Sanjay Gandhi Niradhar Yojana branch)",
+    "mr": "सहसा तहसील कार्यालय (संजय गांधी निराधार योजना शाखा)"
+   },
+   "suggestedQuestions": [
+    {
+     "en": "Give the reason my pension payments stopped, with a copy of the order.",
+     "mr": "माझी पेन्शन बंद होण्याचे कारण आणि त्यासंबंधीच्या आदेशाची प्रत द्यावी."
+    },
+    {
+     "en": "Give the dates and amounts of payments made to my account in the last 12 months.",
+     "mr": "गेल्या १२ महिन्यांत माझ्या खात्यात जमा झालेल्या रकमांचे दिनांक व रक्कम द्यावी."
+    }
+   ]
+  },
+  {
+   "id": "ration",
+   "icon": "🌾",
+   "name": {
+    "en": "Ration not given",
+    "mr": "रेशन मिळाले नाही"
+   },
+   "officeTypeHint": {
+    "en": "Usually the Tehsil supply office or Rationing office",
+    "mr": "सहसा तहसील पुरवठा कार्यालय किंवा शिधावाटप कार्यालय"
+   },
+   "suggestedQuestions": [
+    {
+     "en": "Give the quantity of grain allotted to my ration card for the last 6 months.",
+     "mr": "गेल्या ६ महिन्यांत माझ्या शिधापत्रिकेवर वाटप केलेल्या धान्याचे प्रमाण द्यावे."
+    },
+    {
+     "en": "Give a copy of the fair price shop's distribution register for my card.",
+     "mr": "माझ्या शिधापत्रिकेसाठी स्वस्त धान्य दुकानाच्या वितरण नोंदवहीची प्रत द्यावी."
+    }
+   ]
+  },
+  {
+   "id": "housing",
+   "icon": "🏠",
+   "name": {
+    "en": "Housing application stuck",
+    "mr": "घरकुल अर्ज अडकला"
+   },
+   "officeTypeHint": {
+    "en": "Usually the Panchayat Samiti or Municipal Corporation housing department",
+    "mr": "सहसा पंचायत समिती किंवा महानगरपालिका गृहनिर्माण विभाग"
+   },
+   "suggestedQuestions": [
+    {
+     "en": "Give the current status of my application and the name of the officer handling it.",
+     "mr": "माझ्या अर्जाची सद्यस्थिती आणि तो हाताळणाऱ्या अधिकाऱ्याचे नाव द्यावे."
+    }
+   ]
+  },
+  {
+   "id": "scholarship",
+   "icon": "🎓",
+   "name": {
+    "en": "Scholarship not received",
+    "mr": "शिष्यवृत्ती मिळाली नाही"
+   },
+   "officeTypeHint": {
+    "en": "Usually the college, or the district Social Welfare office",
+    "mr": "सहसा महाविद्यालय किंवा जिल्हा समाज कल्याण कार्यालय"
+   },
+   "suggestedQuestions": [
+    {
+     "en": "Give the status of my scholarship application and the date payment was sent.",
+     "mr": "माझ्या शिष्यवृत्ती अर्जाची स्थिती आणि रक्कम पाठवल्याचा दिनांक द्यावा."
+    }
+   ]
+  },
+  {
+   "id": "wages",
+   "icon": "⛏️",
+   "name": {
+    "en": "Work wages not paid",
+    "mr": "कामाची मजुरी मिळाली नाही"
+   },
+   "officeTypeHint": {
+    "en": "Usually the Panchayat Samiti (employment guarantee branch)",
+    "mr": "सहसा पंचायत समिती (रोजगार हमी शाखा)"
+   },
+   "suggestedQuestions": [
+    {
+     "en": "Give copies of the muster rolls for the work I did and the payment status.",
+     "mr": "मी केलेल्या कामाच्या हजेरी पत्रकांच्या प्रती आणि मजुरी अदायगीची स्थिती द्यावी."
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "icon": "📄",
+   "name": {
+    "en": "Something else",
+    "mr": "इतर"
+   },
+   "officeTypeHint": {
+    "en": "The office that handles your application",
+    "mr": "तुमचा अर्ज हाताळणारे कार्यालय"
+   },
+   "suggestedQuestions": [
+    {
+     "en": "Give the current status of my application.",
+     "mr": "माझ्या अर्जाची सद्यस्थिती द्यावी."
+    }
+   ]
+  }
+ ],
+ "legalAid": [
+  {
+   "name": {
+    "en": "PLACEHOLDER legal aid (not verified)",
+    "mr": "तात्पुरते विधी सहाय्य (तपासलेले नाही)"
+   },
+   "phone": "000",
+   "sourceUrl": "https://example.invalid/placeholder",
+   "lastVerified": "2026-12-07"
+  }
+ ]
+}
