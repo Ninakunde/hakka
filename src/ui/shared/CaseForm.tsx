@@ -55,6 +55,26 @@ function Check(props: { label: string; checked: boolean; onChange: (v: boolean) 
   );
 }
 
+/** District picker built from the Information Commission bench lists, so the second-appeal office can always be found. */
+function DistrictSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const app = useApp();
+  const districts = [...new Set(app.loaded?.rules.benches.flatMap((b) => b.districts) ?? [])].sort();
+  const known = districts.includes(value);
+  return (
+    <label class="field">
+      <span>{app.tr('field.district')}</span>
+      <select name="district" value={known ? value : ''} onChange={(e) => onChange(e.currentTarget.value)}>
+        <option value="" disabled>
+          {value && !known ? app.tr('form.district_unknown', { value }) : app.tr('form.district_pick')}
+        </option>
+        {districts.map((x) => (
+          <option key={x} value={x}>{x}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function DetailsFields({ d, set }: { d: Draft; set: (d: Draft) => void }) {
   const app = useApp();
   const problem = app.loaded?.rules.problems.find((p) => p.id === d.problemId);
@@ -66,7 +86,7 @@ export function DetailsFields({ d, set }: { d: Draft; set: (d: Draft) => void })
       <h2>{app.tr('form.about_you')}</h2>
       <Field name="name" label={app.tr('field.applicant_name')} value={d.applicant.name} onInput={(v) => ap('name', v)} />
       <Field name="address" multiline label={app.tr('field.applicant_address')} value={d.applicant.address} onInput={(v) => ap('address', v)} />
-      <Field name="district" label={app.tr('field.district')} value={d.applicant.district} onInput={(v) => ap('district', v)} />
+      <DistrictSelect value={d.applicant.district} onChange={(v) => ap('district', v)} />
       <Field name="phone" label={app.tr('field.applicant_phone')} value={d.applicant.phone ?? ''} onInput={(v) => ap('phone', v)} />
       <Check name="bpl" label={app.tr('form.bpl')} checked={d.applicant.isBpl} onChange={(v) => ap('isBpl', v)} />
       <h2>{app.tr('form.which_office')}</h2>

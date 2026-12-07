@@ -1,4 +1,5 @@
-import type { ComponentChildren } from 'preact';
+import { Component, type ComponentChildren } from 'preact';
+import { BackupButton } from './shared/Backup';
 import { useState } from 'preact/hooks';
 import { checkPin, clearPin, hasPin, setPin, validPin } from '../core/pin';
 import { CitizenApp } from './citizen/CitizenApp';
@@ -10,9 +11,35 @@ export function App({ deps }: { deps: AppDeps }) {
   return (
     <AppProvider deps={deps}>
       <PinGate>
-        <Router />
+        <Guard>
+          <Router />
+        </Guard>
       </PinGate>
     </AppProvider>
+  );
+}
+
+/** If a screen crashes, keep the app usable: show the error and a backup button instead of a blank page. */
+class Guard extends Component<{ children: ComponentChildren }, { failed: boolean }> {
+  state = { failed: false };
+  componentDidCatch() {
+    this.setState({ failed: true });
+  }
+  render() {
+    return this.state.failed ? <Crashed onRetry={() => this.setState({ failed: false })} /> : this.props.children;
+  }
+}
+
+function Crashed({ onRetry }: { onRetry: () => void }) {
+  const app = useApp();
+  return (
+    <Layout title="Hakka">
+      <p class="banner danger" role="alert">{app.tr('ui.crashed')}</p>
+      <div class="row">
+        <BackupButton />
+        <a class="btn" href="#/" onClick={onRetry}>{app.tr('ui.back')}</a>
+      </div>
+    </Layout>
   );
 }
 

@@ -8,11 +8,13 @@ import {
   type Case,
   type CaseEvent,
   type EventType,
+  undoLastEvent,
 } from '../../core/case';
 import { formatDate } from '../../core/dates';
 import { toIcs } from '../../core/ics';
 import { renderLetter } from '../../core/letters';
 import type { LetterKind } from '../../core/types';
+import { DetailsFields, type Draft } from './CaseForm';
 import { DeadlineLine, Layout, LetterView, MissingList } from './components';
 import { download, useApp } from './useApp';
 
@@ -27,6 +29,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
   const [c, setC] = useState<Case | null | undefined>(undefined);
   const [letter, setLetter] = useState<LetterKind | null>(null);
   const [form, setForm] = useState<EventType | null>(null);
+  const [editing, setEditing] = useState<Draft | null>(null);
 
   useEffect(() => {
     app.store.get(id).then((x) => setC(x ?? null));
@@ -98,6 +101,34 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
       </div>
       {form && <EventForm type={form} c={c} onSave={save} onCancel={() => setForm(null)} />}
 
+      <div class="row">
+        {c.events.length > 0 && (
+          <button
+            class="btn"
+            onClick={() => window.confirm(app.tr('case.undo_confirm')) && save(undoLastEvent(c))}
+          >
+            ↩️ {app.tr('case.undo')}
+          </button>
+        )}
+        <button
+          class="btn"
+          onClick={() =>
+            setEditing({ problemId: c.problemId, applicant: { ...c.applicant }, authority: { ...c.authority }, infoRequested: [...c.infoRequested], letterLang: c.letterLang, flags: { ...c.flags } })
+          }
+        >
+          ✏️ {app.tr('case.edit')}
+        </button>
+      </div>
+      {editing && (
+        <div class="card" data-testid="edit-form">
+          <DetailsFields d={editing} set={setEditing} />
+          <div class="row">
+            <button class="btn primary" onClick={() => (save({ ...c, ...editing, updatedAt: new Date().toISOString() }), setEditing(null))}>{app.tr('ui.save')}</button>
+            <button class="btn" onClick={() => setEditing(null)}>{app.tr('ui.cancel')}</button>
+          </div>
+        </div>
+      )}
+
       <h2>{app.tr('case.history')}</h2>
       <ol class="history">
         {c.events.map((e, i) => (
@@ -160,7 +191,7 @@ function EventForm({ type, c, onSave, onCancel }: { type: EventType; c: Case; on
   const submit = async () => {
     const photoIds: string[] = [];
     const e: CaseEvent = { type, date, ...(asksMode ? { mode } : {}), ...(asksSatisfied ? { satisfied } : {}), ...(note.trim() ? { note: note.trim() } : {}) };
-    const r = addEvent(c, e, app.today, app.loaded!.rules.version);
+    const r = addEvent(c, e, app.today, app.loaded!.rules);
     if (!r.ok) return setError(app.tr(`error.${r.error}`));
     if (file) {
       const { compressPhoto } = await import('../../core/photo');

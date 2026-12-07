@@ -586,5 +586,37 @@
  "error.in_future": {
   "text": "दिनांक भविष्यातील असू शकत नाही.",
   "reviewed": false
+ },
+ "error.bad_date": {
+  "text": "कृपया योग्य दिनांक टाका.",
+  "reviewed": false
+ },
+ "error.too_early": {
+  "text": "खूप लवकर: कायदेशीर प्रतीक्षा कालावधी अजून संपलेला नाही. मुदतीनंतर नोंदवा.",
+  "reviewed": false
+ },
+ "case.undo": {
+  "text": "शेवटची पायरी रद्द करा",
+  "reviewed": false
+ },
+ "case.undo_confirm": {
+  "text": "तुम्ही नोंदवलेली शेवटची पायरी काढायची?",
+  "reviewed": false
+ },
+ "case.edit": {
+  "text": "तपशील बदला",
+  "reviewed": false
+ },
+ "form.district_pick": {
+  "text": "तुमचा जिल्हा निवडा",
+  "reviewed": false
+ },
+ "form.district_unknown": {
+  "text": "\"{value}\" यादीत नाही. तुमचा जिल्हा निवडा.",
+  "reviewed": false
+ },
+ "ui.crashed": {
+  "text": "या स्क्रीनवर काहीतरी चुकले. तुमची प्रकरणे अजूनही जतन आहेत. तुम्ही आता त्यांचा बॅकअप घेऊ शकता.",
+  "reviewed": false
  }
 }

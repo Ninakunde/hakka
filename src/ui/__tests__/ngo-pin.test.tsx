@@ -8,7 +8,7 @@ import { memStorage, renderApp, withEvents } from './helpers';
 
 afterEach(() => cleanup());
 
-const overdue = withEvents(sampleCase({ applicant: { name: 'Late Lata', address: 'x', district: 'Pune', isBpl: false } }), { type: 'filed', date: '2027-01-01', mode: 'post' });
+const overdue = withEvents(sampleCase({ applicant: { name: 'Late Lata', address: 'x', district: 'Pune', isBpl: false } }), { type: 'filed', date: '2026-12-01', mode: 'post' });
 const soon = withEvents(sampleCase({ applicant: { name: 'Soon Sunil', address: 'x', district: 'Pune', isBpl: false } }), { type: 'filed', date: '2027-01-15', mode: 'post' });
 const safe = withEvents(
   sampleCase({ applicant: { name: 'Safe Sita', address: 'x', district: 'Pune', isBpl: false } }),

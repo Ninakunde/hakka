@@ -51,6 +51,8 @@ export async function loadRules(
   const net = await fromNetwork(fetchFn);
   if (net) candidates.push({ rules: net, source: 'network' });
 
+  // Highest version always wins, so devices never move backwards. ROLLBACK RULE (binding for the admin editor,
+  // Plan 2): rolling back republishes the old content as a NEW, higher version number.
   // Prefer network, then cache, then bundled when versions tie.
   const best = candidates.reduce((a, b) => (b.rules.version >= a.rules.version ? b : a));
   if (net && best.source === 'network') {

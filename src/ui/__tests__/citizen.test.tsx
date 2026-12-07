@@ -53,10 +53,10 @@ test('event dated in the future shows an error and does not save', async () => {
 test('second appeal with no matching bench lists what is missing', async () => {
   const c = withEvents(
     sampleCase({ applicant: { name: 'A', address: 'B', district: 'Nowhere', isBpl: false } }),
-    { type: 'filed', date: '2027-01-01', mode: 'post' },
-    { type: 'no_reply_marked', date: '2027-01-12' },
-    { type: 'first_appeal_filed', date: '2027-01-13', mode: 'post' },
-    { type: 'faa_no_decision_marked', date: '2027-01-19' },
+    { type: 'filed', date: '2026-12-01', mode: 'post' },
+    { type: 'no_reply_marked', date: '2026-12-12' },
+    { type: 'first_appeal_filed', date: '2026-12-13', mode: 'post' },
+    { type: 'faa_no_decision_marked', date: '2026-12-26' },
   );
   renderApp({ hash: `#/case/${c.id}`, cases: [c] });
   fireEvent.click(await screen.findByText(/Make the second appeal/));
@@ -84,4 +84,31 @@ test('placeholder rules show the red test-data banner', async () => {
 test('Marathi with unreviewed strings shows the translation note', async () => {
   renderApp({ lang: 'mr' });
   expect(await screen.findByText(/अजून तपासला जात आहे/)).toBeTruthy();
+});
+
+test('I3: undo last step removes the last event', async () => {
+  const c = withEvents(sampleCase(), { type: 'filed', date: '2027-01-15', mode: 'post' });
+  const { store } = renderApp({ hash: `#/case/${c.id}`, cases: [c] });
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  fireEvent.click(await screen.findByText(/Undo last step/));
+  await waitFor(async () => expect((await store.get(c.id))!.events).toHaveLength(0));
+});
+
+test('I3+I4: edit details lets the user pick the district from a list', async () => {
+  const c = sampleCase({ applicant: { name: 'A', address: 'B', district: 'Poona', isBpl: false } });
+  const { store } = renderApp({ hash: `#/case/${c.id}`, cases: [c] });
+  fireEvent.click(await screen.findByText(/Edit details/));
+  const sel = document.querySelector('select[name="district"]') as HTMLSelectElement;
+  expect([...sel.options].map((o) => o.value)).toContain('Pune');
+  fireEvent.change(sel, { target: { value: 'Pune' } });
+  fireEvent.click(screen.getByText('Save'));
+  await waitFor(async () => expect((await store.get(c.id))!.applicant.district).toBe('Pune'));
+});
+
+test('I2: marking "No reply" too early shows an error', async () => {
+  const c = withEvents(sampleCase(), { type: 'filed', date: '2027-01-15', mode: 'post' });
+  renderApp({ hash: `#/case/${c.id}`, cases: [c] });
+  fireEvent.click(await screen.findByText('No reply'));
+  fireEvent.click(screen.getByText('Save'));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/too early/i);
 });

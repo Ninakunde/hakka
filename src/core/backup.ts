@@ -1,4 +1,4 @@
-import type { Case, EventType } from './case';
+import { validSequence, type Case, type CaseEvent, type EventType } from './case';
 import { daysBetween, isDate } from './dates';
 import type { CaseStore } from './store';
 
@@ -15,6 +15,8 @@ const EVENT_TYPES: EventType[] = [
   'closed',
 ];
 
+const MODES = ['post', 'hand', 'online'];
+
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -24,7 +26,7 @@ export function isCase(x: unknown): x is Case {
   const a = x.applicant, au = x.authority, f = x.flags;
   return (
     typeof x.id === 'string' && x.id.length > 0 &&
-    isDate(x.createdAt) && isDate(x.updatedAt) &&
+    typeof x.createdAt === 'string' && typeof x.updatedAt === 'string' &&
     typeof x.problemId === 'string' &&
     isObj(a) && typeof a.name === 'string' && typeof a.address === 'string' &&
     typeof a.district === 'string' && typeof a.isBpl === 'boolean' &&
@@ -33,8 +35,17 @@ export function isCase(x: unknown): x is Case {
     Array.isArray(x.infoRequested) && x.infoRequested.every((q) => typeof q === 'string') &&
     (x.letterLang === 'en' || x.letterLang === 'mr') &&
     isObj(f) && typeof f.viaApio === 'boolean' && typeof f.lifeOrLiberty === 'boolean' &&
+    (x.rulesVersionAtFiling === undefined || Number.isInteger(x.rulesVersionAtFiling)) &&
     Array.isArray(x.events) &&
-    x.events.every((e) => isObj(e) && EVENT_TYPES.includes(e.type as EventType) && isDate(e.date))
+    x.events.every(
+      (e) =>
+        isObj(e) && EVENT_TYPES.includes(e.type as EventType) && isDate(e.date) &&
+        (e.mode === undefined || MODES.includes(e.mode as string)) &&
+        (e.satisfied === undefined || typeof e.satisfied === 'boolean') &&
+        (e.note === undefined || typeof e.note === 'string') &&
+        (e.photoIds === undefined || (Array.isArray(e.photoIds) && e.photoIds.every((p) => typeof p === 'string'))),
+    ) &&
+    validSequence(x.events as CaseEvent[])
   );
 }
 

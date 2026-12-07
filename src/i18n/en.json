@@ -145,5 +145,13 @@
  "event.closed": "Close case",
  "error.not_allowed": "That step isn't possible at this stage.",
  "error.before_previous": "This date is before the previous step. Please check it.",
- "error.in_future": "The date can't be in the future."
+ "error.in_future": "The date can't be in the future.",
+ "error.bad_date": "Please enter a valid date.",
+ "error.too_early": "Too early: the legal waiting period has not ended yet. Wait until after the due date.",
+ "case.undo": "Undo last step",
+ "case.undo_confirm": "Remove the last step you recorded?",
+ "case.edit": "Edit details",
+ "form.district_pick": "Choose your district",
+ "form.district_unknown": "\"{value}\" is not in the list. Choose your district.",
+ "ui.crashed": "Something went wrong on this screen. Your cases are still saved. You can back them up now."
 }

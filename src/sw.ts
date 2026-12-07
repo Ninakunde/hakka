@@ -4,10 +4,11 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: { url: string; r
 
 const SHELL = 'hakka-shell-v1';
 const RULES = 'hakka-rules';
-const files = self.__WB_MANIFEST.map((e) => '/' + e.url.replace(/^\//, ''));
+import { precacheList } from './core/precache';
+const files = precacheList(self.__WB_MANIFEST);
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(['/', ...files])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(files)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

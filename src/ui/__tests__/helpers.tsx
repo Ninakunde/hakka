@@ -21,7 +21,7 @@ export function memStorage(init: Record<string, string> = {}): Storage {
 
 export function withEvents(c: Case, ...evs: CaseEvent[]): Case {
   for (const e of evs) {
-    const r = addEvent(c, e, '2027-12-31', 1);
+    const r = addEvent(c, e, '2027-12-31', makeSnapshot());
     if (!r.ok) throw new Error(r.error);
     c = r.case;
   }

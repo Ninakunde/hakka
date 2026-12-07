@@ -1,5 +1,5 @@
 import { computeDeadline, ruleDays, type Deadline } from './deadlines';
-import { addDays } from './dates';
+import { addDays, isDate } from './dates';
 import type { DeadlineRule, DeadlineRuleId, Lang, RulesSnapshot } from './types';
 
 export type EventType =
@@ -46,8 +46,8 @@ export type Case = {
   events: CaseEvent[];
 };
 
-export function newCase(init: Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'events'>, now: string): Case {
-  return { ...init, id: crypto.randomUUID(), createdAt: now, updatedAt: now, events: [] };
+export function newCase(init: Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'events'>, now: string, nowIso: string = new Date().toISOString()): Case {
+  return { ...init, id: crypto.randomUUID(), createdAt: now, updatedAt: nowIso, events: [] };
 }
 
 export function currentStage(c: Case): Stage {
@@ -73,7 +73,7 @@ export function currentStage(c: Case): Stage {
   }
 }
 
-const ALLOWED: Record<Stage, EventType[]> = {
+export const ALLOWED: Record<Stage, EventType[]> = {
   draft: ['filed'],
   awaiting_reply: ['reply_received', 'no_reply_marked', 'closed'],
   reply_ok: ['closed'],
@@ -89,19 +89,52 @@ export function allowedEvents(c: Case): EventType[] {
   return ALLOWED[currentStage(c)];
 }
 
+export type AddEventError = 'not_allowed' | 'before_previous' | 'in_future' | 'bad_date' | 'too_early';
+
 export function addEvent(
   c: Case,
   e: CaseEvent,
   today: string,
-  rulesVersion: number,
-): { ok: true; case: Case } | { ok: false; error: 'not_allowed' | 'before_previous' | 'in_future' } {
+  rules: RulesSnapshot,
+  nowIso: string = new Date().toISOString(),
+): { ok: true; case: Case } | { ok: false; error: AddEventError } {
   if (!allowedEvents(c).includes(e.type)) return { ok: false, error: 'not_allowed' };
+  if (!isDate(e.date)) return { ok: false, error: 'bad_date' };
   if (e.date > today) return { ok: false, error: 'in_future' };
   const prev = c.events[c.events.length - 1];
   if (prev && e.date < prev.date) return { ok: false, error: 'before_previous' };
-  const next: Case = { ...c, events: [...c.events, { ...e }], updatedAt: today };
-  if (e.type === 'filed') next.rulesVersionAtFiling = rulesVersion;
+  // "No reply" / "no decision" only once the legal waiting period is over.
+  if (e.type === 'no_reply_marked') {
+    const due = replyDueDate(c, rules);
+    if (due && e.date <= due) return { ok: false, error: 'too_early' };
+  }
+  if (e.type === 'faa_no_decision_marked') {
+    const due = faaDueDate(c, rules);
+    if (due && e.date <= due) return { ok: false, error: 'too_early' };
+  }
+  const next: Case = { ...c, events: [...c.events, { ...e }], updatedAt: nowIso };
+  if (e.type === 'filed') next.rulesVersionAtFiling = rules.version;
   return { ok: true, case: next };
+}
+
+/** Remove the last recorded event (to fix a mistake). */
+export function undoLastEvent(c: Case, nowIso: string = new Date().toISOString()): Case {
+  const events = c.events.slice(0, -1);
+  const next: Case = { ...c, events, updatedAt: nowIso };
+  if (!events.some((e) => e.type === 'filed')) delete next.rulesVersionAtFiling;
+  return next;
+}
+
+/** True if the events form a sequence the app could have produced (allowed order, valid ascending dates). */
+export function validSequence(events: CaseEvent[]): boolean {
+  let c: Case = { events: [] } as unknown as Case;
+  for (const e of events) {
+    if (!isDate(e.date) || !ALLOWED[currentStage(c)].includes(e.type)) return false;
+    const prev = c.events[c.events.length - 1];
+    if (prev && e.date < prev.date) return false;
+    c = { ...c, events: [...c.events, e] };
+  }
+  return true;
 }
 
 export const find = (c: Case, t: EventType) => c.events.find((e) => e.type === t);
@@ -121,28 +154,40 @@ export function replyRuleId(c: Case): DeadlineRuleId {
 /** The date the PIO's reply was due. */
 export function replyDueDate(c: Case, rules: RulesSnapshot): string | null {
   const filed = find(c, 'filed');
-  return filed ? addDays(filed.date, ruleDays(rule(rules, replyRuleId(c)))) : null;
+  return filed && isDate(filed.date) ? addDays(filed.date, ruleDays(rule(rules, replyRuleId(c)))) : null;
 }
 
 /** The date the first appellate authority's decision was due. */
 export function faaDueDate(c: Case, rules: RulesSnapshot): string | null {
   const fa = find(c, 'first_appeal_filed');
-  return fa ? addDays(fa.date, ruleDays(rule(rules, 'faa_decision'))) : null;
+  return fa && isDate(fa.date) ? addDays(fa.date, ruleDays(rule(rules, 'faa_decision'))) : null;
 }
 
+/**
+ * The deadline that matters now. Once a waiting period has passed without the user recording
+ * anything, the next appeal window is shown instead (counted from the missed due date).
+ * Returns null rather than throwing on any inconsistent case.
+ */
 export function nextDeadline(c: Case, rules: RulesSnapshot, today: string): Deadline | null {
+  if (!validSequence(c.events)) return null;
   switch (currentStage(c)) {
-    case 'awaiting_reply':
+    case 'awaiting_reply': {
+      const due = replyDueDate(c, rules)!;
+      if (today > due) return computeDeadline('first_appeal', due, rule(rules, 'first_appeal_window'), today);
       return computeDeadline('reply', find(c, 'filed')!.date, rule(rules, replyRuleId(c)), today);
-    case 'can_first_appeal': {
-      const from = find(c, 'reply_received')?.date ?? replyDueDate(c, rules)!;
-      return computeDeadline('first_appeal', from, rule(rules, 'first_appeal_window'), today);
     }
-    case 'awaiting_faa':
+    case 'can_first_appeal': {
+      const from = find(c, 'reply_received')?.date ?? replyDueDate(c, rules);
+      return from ? computeDeadline('first_appeal', from, rule(rules, 'first_appeal_window'), today) : null;
+    }
+    case 'awaiting_faa': {
+      const due = faaDueDate(c, rules)!;
+      if (today > due) return computeDeadline('second_appeal', due, rule(rules, 'second_appeal_window'), today);
       return computeDeadline('faa_decision', find(c, 'first_appeal_filed')!.date, rule(rules, 'faa_decision'), today);
+    }
     case 'can_second_appeal': {
-      const from = find(c, 'faa_order_received')?.date ?? faaDueDate(c, rules)!;
-      return computeDeadline('second_appeal', from, rule(rules, 'second_appeal_window'), today);
+      const from = find(c, 'faa_order_received')?.date ?? faaDueDate(c, rules);
+      return from ? computeDeadline('second_appeal', from, rule(rules, 'second_appeal_window'), today) : null;
     }
     default:
       return null;
@@ -156,6 +201,14 @@ export function rulesChangedSinceFiling(c: Case, rules: RulesSnapshot): boolean 
 /** Cases ordered by how soon their next deadline is; cases with no deadline last. */
 export function sortByDue(cases: Case[], rules: RulesSnapshot, today: string): { c: Case; d: Deadline | null }[] {
   return cases
-    .map((c) => ({ c, d: nextDeadline(c, rules, today) }))
+    .map((c) => {
+      let d: Deadline | null = null;
+      try {
+        d = nextDeadline(c, rules, today);
+      } catch {
+        d = null;
+      }
+      return { c, d };
+    })
     .sort((a, b) => (a.d?.daysLeft ?? Infinity) - (b.d?.daysLeft ?? Infinity));
 }
