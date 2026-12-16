@@ -618,5 +618,21 @@
  "ui.crashed": {
   "text": "या स्क्रीनवर काहीतरी चुकले. तुमची प्रकरणे अजूनही जतन आहेत. तुम्ही आता त्यांचा बॅकअप घेऊ शकता.",
   "reviewed": false
+ },
+ "backup.failed": {
+  "text": "या फोनवर बॅकअप जतन झाला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "reviewed": false
+ },
+ "backup.no_photos": {
+  "text": "बॅकअपमध्ये फोटो येत नाहीत. कागदी पत्रे जपून ठेवा.",
+  "reviewed": false
+ },
+ "letter.how_to_pay": {
+  "text": "शुल्क कसे भरावे:",
+  "reviewed": false
+ },
+ "pin.new": {
+  "text": "नवीन ४ अंकी पिन",
+  "reviewed": false
  }
 }

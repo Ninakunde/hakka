@@ -34,6 +34,9 @@ export function renderLetter(
   const fee = rules.fees.find((f) => f.id === kind);
   const exempt = !!fee && fee.bplExempt && c.applicant.isBpl;
 
+  // A reprinted letter keeps the date it was filed with, so the copy matches the original.
+  const sentAs = find(c, kind === 'rti_application' ? 'filed' : kind === 'first_appeal' ? 'first_appeal_filed' : 'second_appeal_filed');
+
   const replyDue = replyDueDate(c, rules);
   const faaDue = faaDueDate(c, rules);
 
@@ -44,7 +47,7 @@ export function renderLetter(
     office_name: c.authority.officeName.trim() || undefined,
     office_address: c.authority.address.trim() || undefined,
     info_requested: c.infoRequested.filter((q) => q.trim()).map((q, i) => `${i + 1}. ${q.trim()}`).join('\n') || undefined,
-    date_today: formatDate(today),
+    date_today: formatDate(sentAs?.date ?? today),
     filed_date: filed && formatDate(filed.date),
     filed_mode: filed?.mode && t(`letter.mode.${filed.mode}`, lang),
     reply_date: reply

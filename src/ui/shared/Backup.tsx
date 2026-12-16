@@ -15,16 +15,22 @@ export function BackupBanner() {
 
 export function BackupButton() {
   const app = useApp();
+  const [failed, setFailed] = useState(false);
   return (
-    <button
-      class="btn"
-      onClick={async () => {
-        download(`hakka-backup-${app.today}.json`, await exportBackup(app.store, app.today), 'application/json');
-        app.markBackedUp();
-      }}
-    >
-      💾 {app.tr('backup.export')}
-    </button>
+    <div>
+      <button
+        class="btn"
+        onClick={async () => {
+          const ok = download(`hakka-backup-${app.today}.json`, await exportBackup(app.store, app.today), 'application/json');
+          setFailed(!ok);
+          if (ok) app.markBackedUp();
+        }}
+      >
+        💾 {app.tr('backup.export')}
+      </button>
+      <p class="small">{app.tr('backup.no_photos')}</p>
+      {failed && <p class="banner danger" role="alert">{app.tr('backup.failed')}</p>}
+    </div>
   );
 }
 
@@ -38,7 +44,7 @@ export function RestoreButton() {
         <input
           type="file"
           accept="application/json,.json"
-          class="hidden"
+          class="sr-only"
           data-testid="restore-input"
           onChange={async (e) => {
             const f = e.currentTarget.files?.[0];

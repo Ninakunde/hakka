@@ -72,7 +72,7 @@ export function DeadlineLine({ d }: { d: Deadline }) {
   );
 }
 
-export function LetterView({ text, filename }: { text: string; filename: string }) {
+export function LetterView({ text, filename, payHint }: { text: string; filename: string; payHint?: string }) {
   const app = useApp();
   const share = async () => {
     if (navigator.share) {
@@ -92,6 +92,7 @@ export function LetterView({ text, filename }: { text: string; filename: string 
         <button class="btn" onClick={() => window.print()}>🖨️ {app.tr('letter.print')}</button>
         <button class="btn" onClick={share}>📤 {app.tr('letter.share')}</button>
       </div>
+      {payHint && <p class="no-print"><strong>{app.tr('letter.how_to_pay')}</strong> {payHint}</p>}
       <p class="small no-print">{app.tr('letter.pdf_hint')}</p>
       <p class="small no-print">{app.tr('ui.not_legal_advice')}</p>
     </section>
@@ -108,6 +109,7 @@ export function MissingList({ missing }: { missing: string[] }) {
           <li key={m}>{app.tr(`field.${m}`)}</li>
         ))}
       </ul>
+      <p class="small">{app.tr('ui.not_legal_advice')}</p>
     </div>
   );
 }

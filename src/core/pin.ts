@@ -15,16 +15,25 @@ export async function setPin(pin: string, storage: Storage): Promise<void> {
   storage.setItem(KEY, JSON.stringify({ salt, hash: await sha256(salt + pin) }));
 }
 
-export async function checkPin(pin: string, storage: Storage): Promise<boolean> {
+/** The stored PIN record, or null if there is none or it is damaged. A damaged record is removed,
+ *  so a broken PIN can never lock someone out of their own cases. */
+function record(storage: Storage): { salt: string; hash: string } | null {
   const raw = storage.getItem(KEY);
-  if (!raw) return true;
+  if (!raw) return null;
   try {
-    const { salt, hash } = JSON.parse(raw) as { salt: string; hash: string };
-    return (await sha256(salt + pin)) === hash;
+    const r = JSON.parse(raw);
+    if (r && typeof r.salt === 'string' && typeof r.hash === 'string') return r;
   } catch {
-    return false;
+    /* fall through */
   }
+  storage.removeItem(KEY);
+  return null;
 }
 
-export const hasPin = (storage: Storage) => storage.getItem(KEY) !== null;
+export async function checkPin(pin: string, storage: Storage): Promise<boolean> {
+  const r = record(storage);
+  return r ? (await sha256(r.salt + pin)) === r.hash : true;
+}
+
+export const hasPin = (storage: Storage) => record(storage) !== null;
 export const clearPin = (storage: Storage) => storage.removeItem(KEY);

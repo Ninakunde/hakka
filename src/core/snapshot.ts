@@ -38,7 +38,7 @@ function fromCache(storage: Storage | undefined): RulesSnapshot | null {
 
 /** Highest valid version wins among network, cache and the copy bundled with the app. */
 export async function loadRules(
-  deps: { fetchFn?: typeof fetch; storage?: Storage; bundled?: RulesSnapshot } = {},
+  deps: { fetchFn?: typeof fetch; storage?: Storage; bundled?: RulesSnapshot; skipNetwork?: boolean } = {},
 ): Promise<LoadedRules> {
   const fetchFn = deps.fetchFn ?? fetch.bind(globalThis);
   const storage = deps.storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
@@ -48,7 +48,7 @@ export async function loadRules(
   const candidates: LoadedRules[] = [{ rules: bundled, source: 'bundled' }];
   const cached = fromCache(storage);
   if (cached) candidates.push({ rules: cached, source: 'cache' });
-  const net = await fromNetwork(fetchFn);
+  const net = deps.skipNetwork ? null : await fromNetwork(fetchFn);
   if (net) candidates.push({ rules: net, source: 'network' });
 
   // Highest version always wins, so devices never move backwards. ROLLBACK RULE (binding for the admin editor,

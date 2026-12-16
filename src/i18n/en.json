@@ -153,5 +153,9 @@
  "case.edit": "Edit details",
  "form.district_pick": "Choose your district",
  "form.district_unknown": "\"{value}\" is not in the list. Choose your district.",
- "ui.crashed": "Something went wrong on this screen. Your cases are still saved. You can back them up now."
+ "ui.crashed": "Something went wrong on this screen. Your cases are still saved. You can back them up now.",
+ "backup.failed": "The backup could not be saved on this phone. Please try again.",
+ "backup.no_photos": "Photos are not included in the backup. Keep the paper letters safe.",
+ "letter.how_to_pay": "How to pay the fee:",
+ "pin.new": "New 4-digit PIN"
 }

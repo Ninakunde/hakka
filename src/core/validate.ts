@@ -95,6 +95,8 @@ export function validateSnapshot(
       for (const m of l.body.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)) {
         if (!PLACEHOLDERS.includes(m[1] as never)) errors.push(`${w}: unknown placeholder {{${m[1]}}}`);
       }
+      const rest = l.body.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '');
+      if (rest.includes('{') || rest.includes('}')) errors.push(`${w}: empty or unbalanced {{ }} braces`);
     }
     checkSourced(l, w, errors);
   }

@@ -52,6 +52,8 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
   };
 
   const rendered = letter ? renderLetter(letter, c, rules, app.today) : null;
+  const fee = letter ? rules.fees.find((f) => f.id === letter) : undefined;
+  const payHint = fee && !(fee.bplExempt && c.applicant.isBpl) ? app.lo(fee.howToPay) : undefined;
 
   return (
     <Layout title={`${problem ? app.lo(problem.name) : ''} · ${c.applicant.name}`} back={back}>
@@ -89,7 +91,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
         )}
       </div>
 
-      {rendered && (rendered.ok ? <LetterView text={rendered.text} filename={`hakka-${letter}`} /> : <MissingList missing={rendered.missing} />)}
+      {rendered && (rendered.ok ? <LetterView text={rendered.text} filename={`hakka-${letter}`} payHint={payHint} /> : <MissingList missing={rendered.missing} />)}
 
       <h2>{app.tr('case.what_happened')}</h2>
       <div class="row">

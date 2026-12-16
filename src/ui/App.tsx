@@ -89,7 +89,8 @@ function Settings() {
         <button class="btn" onClick={() => (clearPin(app.storage), setMsg(app.tr('pin.removed')))}>{app.tr('pin.remove')}</button>
       ) : (
         <>
-          <input name="newpin" inputMode="numeric" type="password" maxLength={4} value={pin} onInput={(e) => setPinText(e.currentTarget.value)} />
+          <label class="field" for="newpin">{app.tr('pin.new')}</label>
+          <input id="newpin" name="newpin" inputMode="numeric" type="password" maxLength={4} value={pin} onInput={(e) => setPinText(e.currentTarget.value)} />
           <button
             class="btn primary"
             onClick={async () => {

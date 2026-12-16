@@ -4,6 +4,24 @@ import type { Deadline } from './deadlines';
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const compact = (d: string) => d.replace(/-/g, '');
 
+/** Split a line into pieces of at most 75 UTF-8 bytes, continuation lines starting with a space (RFC 5545). */
+function fold(line: string): string {
+  const enc = new TextEncoder();
+  const out: string[] = [];
+  let cur = '';
+  let limit = 75;
+  for (const ch of line) {
+    if (enc.encode(cur + ch).length > limit) {
+      out.push(cur);
+      cur = ' ';
+      limit = 75;
+    }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+
 /** All-day calendar event on the due date, with a reminder 2 days before. */
 export function toIcs(d: Deadline, title: string, uid: string): string {
   return [
@@ -24,5 +42,5 @@ export function toIcs(d: Deadline, title: string, uid: string): string {
     'END:VEVENT',
     'END:VCALENDAR',
     '',
-  ].join('\r\n');
+  ].map(fold).join('\r\n');
 }

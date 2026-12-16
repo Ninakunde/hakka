@@ -41,7 +41,12 @@ export function AppProvider({ deps, children }: { deps: AppDeps; children: Compo
   const today = deps.today ?? todayIST();
 
   useEffect(() => {
-    if (!deps.rules) loadRules().then(setLoaded);
+    if (deps.rules) return;
+    // Show the app at once from the saved or bundled rules, then switch if the network has a newer version.
+    loadRules({ skipNetwork: true }).then((first) => {
+      setLoaded(first);
+      loadRules().then((net) => net.rules.version > first.rules.version && setLoaded(net));
+    });
   }, []);
   const refresh = useCallback(async () => setCases(await deps.store.list()), [deps.store]);
   useEffect(() => {
@@ -96,8 +101,14 @@ export function useRoute(): [string, (to: string) => void] {
   }];
 }
 
-export function download(filename: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+/** Starts a file download. Returns false if the browser could not create the file. */
+export function download(filename: string, text: string, type: string): boolean {
+  let url: string;
+  try {
+    url = URL.createObjectURL(new Blob([text], { type }));
+  } catch {
+    return false;
+  }
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
@@ -105,4 +116,5 @@ export function download(filename: string, text: string, type: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }
