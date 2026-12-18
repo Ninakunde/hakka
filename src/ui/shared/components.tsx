@@ -1,9 +1,11 @@
+// Small pieces shared by many screens.
 import type { ComponentChildren } from 'preact';
 import type { Deadline } from '../../core/deadlines';
 import { formatDate } from '../../core/dates';
 import { isPlaceholder } from '../../core/snapshot';
 import { download, useApp } from './useApp';
 
+// The frame of every screen: back link, title, language buttons, warnings and footer.
 export function Layout({ title, children, back }: { title: string; children: ComponentChildren; back?: string }) {
   const app = useApp();
   const rules = app.loaded?.rules;
@@ -21,6 +23,7 @@ export function Layout({ title, children, back }: { title: string; children: Com
           <button class={app.lang === 'en' ? 'on' : ''} onClick={() => app.setLang('en')}>English</button>
         </div>
       </header>
+      {/* Red warning if the rules are still test data. */}
       {rules && isPlaceholder(rules) && <p class="banner danger">{app.tr('ui.placeholder_banner')}</p>}
       <main>{children}</main>
       <ReviewNote />
@@ -39,6 +42,7 @@ function ReviewNote() {
 
 const BADGE_ICON = { safe: '🟢', due_soon: '🟡', due_today: '🟠', overdue: '🔴' } as const;
 
+// Coloured label such as '5 days left'. An icon and text are used so colour is never the only clue.
 export function DeadlineBadge({ d }: { d: Deadline }) {
   const app = useApp();
   const text =
@@ -54,6 +58,7 @@ export function DeadlineBadge({ d }: { d: Deadline }) {
   );
 }
 
+// The due date, and how it was worked out: start date, rule, and when the rule was last checked.
 export function DeadlineLine({ d }: { d: Deadline }) {
   const app = useApp();
   const rule = app.loaded?.rules.deadlineRules.find((r) => r.id === d.ruleId);
@@ -72,8 +77,10 @@ export function DeadlineLine({ d }: { d: Deadline }) {
   );
 }
 
+// The finished letter, with print and share buttons.
 export function LetterView({ text, filename, payHint }: { text: string; filename: string; payHint?: string }) {
   const app = useApp();
+  // Use the phone's share menu if it has one; otherwise download a text file.
   const share = async () => {
     if (navigator.share) {
       try {
@@ -99,6 +106,7 @@ export function LetterView({ text, filename, payHint }: { text: string; filename
   );
 }
 
+// Lists the details still needed before a letter can be written.
 export function MissingList({ missing }: { missing: string[] }) {
   const app = useApp();
   return (

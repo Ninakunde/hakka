@@ -1,8 +1,10 @@
+// Tests for the stages of a case and the deadline shown at each one.
 import { addEvent, allowedEvents, currentStage, newCase, nextDeadline, rulesChangedSinceFiling, type Case, type CaseEvent } from './case';
 import { makeSnapshot, sampleCase } from './fixtures';
 
 const rules = makeSnapshot(); // fake: reply 10d, apio 15d, life 48h, first appeal 20d, faa 12d, second 40d
 
+// Add several events in turn; stop if any is refused.
 function apply(c: Case, ...evs: CaseEvent[]): Case {
   for (const e of evs) {
     const r = addEvent(c, e, '2027-12-31', rules);

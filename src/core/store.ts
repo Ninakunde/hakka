@@ -1,6 +1,8 @@
+// Where cases are saved. Nothing is sent to a server.
 import { createStore, del, get, set, values } from 'idb-keyval';
 import type { Case } from './case';
 
+// What any storage must be able to do. The app uses idbStore; tests use memoryStore.
 export interface CaseStore {
   list(): Promise<Case[]>;
   get(id: string): Promise<Case | undefined>;
@@ -19,6 +21,7 @@ export function idbStore(): CaseStore {
     get: (id) => get<Case>(id, cases),
     put: (c) => set(c.id, c, cases),
     remove: (id) => del(id, cases),
+    // Photos are kept apart from cases, which refer to them by id.
     async putPhoto(blob) {
       const id = crypto.randomUUID();
       await set(id, blob, photos);
@@ -28,6 +31,7 @@ export function idbStore(): CaseStore {
   };
 }
 
+// Temporary storage for tests. Cases are copied in and out, as a real database would do.
 export function memoryStore(initial: Case[] = []): CaseStore {
   const cases = new Map(initial.map((c) => [c.id, structuredClone(c)]));
   const photos = new Map<string, Blob>();

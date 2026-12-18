@@ -1,18 +1,22 @@
+// Loads the rules data from three places: the website, the copy saved earlier, and the copy built into the app.
 import { validateSnapshot } from './validate';
 import type { RulesSnapshot } from './types';
 import bundledJson from '../data/bundled-rules.json';
 
 export const RULES_URL = '/data/rules.json';
 export const CACHE_KEY = 'hakka.rules';
+// Stop waiting after 5 seconds on a poor connection.
 const TIMEOUT_MS = 5000;
 
 export type LoadedRules = { rules: RulesSnapshot; source: 'network' | 'cache' | 'bundled' };
 
+// Return the data only if it passes every check.
 function parseValid(x: unknown): RulesSnapshot | null {
   const r = validateSnapshot(x);
   return r.ok ? r.snapshot : null;
 }
 
+// Any failure (offline, slow, bad data) returns null so another copy is used.
 async function fromNetwork(fetchFn: typeof fetch): Promise<RulesSnapshot | null> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
@@ -27,6 +31,7 @@ async function fromNetwork(fetchFn: typeof fetch): Promise<RulesSnapshot | null>
   }
 }
 
+// The copy saved on an earlier visit. A damaged one is ignored.
 function fromCache(storage: Storage | undefined): RulesSnapshot | null {
   try {
     const raw = storage?.getItem(CACHE_KEY);
@@ -40,6 +45,7 @@ function fromCache(storage: Storage | undefined): RulesSnapshot | null {
 export async function loadRules(
   deps: { fetchFn?: typeof fetch; storage?: Storage; bundled?: RulesSnapshot; skipNetwork?: boolean } = {},
 ): Promise<LoadedRules> {
+  // Tests pass in their own versions of these; the real app uses the browser's.
   const fetchFn = deps.fetchFn ?? fetch.bind(globalThis);
   const storage = deps.storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
   const bundled = parseValid(deps.bundled ?? bundledJson);
@@ -55,6 +61,7 @@ export async function loadRules(
   // Plan 2): rolling back republishes the old content as a NEW, higher version number.
   // Prefer network, then cache, then bundled when versions tie.
   const best = candidates.reduce((a, b) => (b.rules.version >= a.rules.version ? b : a));
+  // Save the newer rules for next time.
   if (net && best.source === 'network') {
     try {
       storage?.setItem(CACHE_KEY, JSON.stringify(net));

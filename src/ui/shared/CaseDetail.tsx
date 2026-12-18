@@ -1,3 +1,4 @@
+// The page for one case: its stage, next deadline, letters, and history.
 import { useEffect, useState } from 'preact/hooks';
 import {
   addEvent,
@@ -18,14 +19,17 @@ import { DetailsFields, type Draft } from './CaseForm';
 import { DeadlineLine, Layout, LetterView, MissingList } from './components';
 import { download, useApp } from './useApp';
 
+// The letter to offer at each stage. Stages not listed need no new letter.
 const LETTER_FOR_STAGE: Partial<Record<string, LetterKind>> = {
   draft: 'rti_application',
   can_first_appeal: 'first_appeal',
   can_second_appeal: 'second_appeal',
 };
 
+// 'detail' is true in NGO mode and adds the rule sources at the bottom.
 export function CaseDetail({ id, detail = false, back }: { id: string; detail?: boolean; back: string }) {
   const app = useApp();
+  // undefined = still loading, null = no such case.
   const [c, setC] = useState<Case | null | undefined>(undefined);
   const [letter, setLetter] = useState<LetterKind | null>(null);
   const [form, setForm] = useState<EventType | null>(null);
@@ -44,6 +48,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
   const problem = rules.problems.find((p) => p.id === c.problemId);
   const stageLetter = LETTER_FOR_STAGE[stage];
 
+  // Save the case, close the form, and refresh the main list.
   const save = async (next: Case) => {
     await app.store.put(next);
     setC(next);
@@ -53,6 +58,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
 
   const rendered = letter ? renderLetter(letter, c, rules, app.today) : null;
   const fee = letter ? rules.fees.find((f) => f.id === letter) : undefined;
+  // How to pay the fee, hidden for BPL applicants who are exempt.
   const payHint = fee && !(fee.bplExempt && c.applicant.isBpl) ? app.lo(fee.howToPay) : undefined;
 
   return (
@@ -76,6 +82,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
           {detail && <p class="small">{app.tr('ngo.check_manually')}</p>}
         </div>
       )}
+      {/* Warn if the rules data was updated after filing. */}
       {rulesChangedSinceFiling(c, rules) && <p class="banner note">{app.tr('case.rules_changed')}</p>}
 
       <div class="row">
@@ -95,6 +102,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
 
       <h2>{app.tr('case.what_happened')}</h2>
       <div class="row">
+        {/* Only offer the steps that make sense at this stage. */}
         {allowedEvents(c).map((t) => (
           <button key={t} class="btn" onClick={() => setForm(t)}>
             {app.tr(`event.${t}`)}
@@ -168,6 +176,7 @@ export function CaseDetail({ id, detail = false, back }: { id: string; detail?: 
   );
 }
 
+// Show a saved photo, and free its memory when it leaves the screen.
 function Photo({ id }: { id: string }) {
   const app = useApp();
   const [url, setUrl] = useState<string | null>(null);
@@ -179,6 +188,7 @@ function Photo({ id }: { id: string }) {
   return url ? <img class="thumb" src={url} alt="" /> : null;
 }
 
+// Form for recording a step, such as 'Filed' or 'Reply received'.
 function EventForm({ type, c, onSave, onCancel }: { type: EventType; c: Case; onSave: (c: Case) => void; onCancel: () => void }) {
   const app = useApp();
   const [date, setDate] = useState(app.today);
@@ -187,6 +197,7 @@ function EventForm({ type, c, onSave, onCancel }: { type: EventType; c: Case; on
   const [note, setNote] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Only some events need these extra questions.
   const asksSatisfied = type === 'reply_received' || type === 'faa_order_received';
   const asksMode = type === 'filed' || type === 'first_appeal_filed' || type === 'second_appeal_filed';
 
@@ -195,6 +206,7 @@ function EventForm({ type, c, onSave, onCancel }: { type: EventType; c: Case; on
     const e: CaseEvent = { type, date, ...(asksMode ? { mode } : {}), ...(asksSatisfied ? { satisfied } : {}), ...(note.trim() ? { note: note.trim() } : {}) };
     const r = addEvent(c, e, app.today, app.loaded!.rules);
     if (!r.ok) return setError(app.tr(`error.${r.error}`));
+    // Save the photo only after the event is accepted. The photo code loads only when needed.
     if (file) {
       const { compressPhoto } = await import('../../core/photo');
       photoIds.push(await app.store.putPhoto(await compressPhoto(file)));

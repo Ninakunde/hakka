@@ -1,3 +1,5 @@
+// Checks the rules data before the app trusts it. Wrong data could mean a missed legal deadline,
+// so anything incomplete is rejected, with a list of every problem found.
 import {
   DEADLINE_RULE_IDS,
   FEE_IDS,
@@ -11,6 +13,7 @@ type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Text must exist in both languages.
 function checkLocalized(x: unknown, where: string, errors: string[]) {
   if (!isObj(x) || typeof x.en !== 'string' || typeof x.mr !== 'string') {
     errors.push(`${where}: must have en and mr text`);
@@ -20,6 +23,7 @@ function checkLocalized(x: unknown, where: string, errors: string[]) {
   if (x.mr.trim() === '') errors.push(`${where}: Marathi text is empty`);
 }
 
+// Every legal fact must have an https source link and a checked date.
 function checkSourced(x: Obj, where: string, errors: string[]) {
   if (typeof x.sourceUrl !== 'string' || !x.sourceUrl.startsWith('https://'))
     errors.push(`${where}: sourceUrl must start with https://`);
@@ -27,6 +31,7 @@ function checkSourced(x: Obj, where: string, errors: string[]) {
     errors.push(`${where}: lastVerified must be YYYY-MM-DD`);
 }
 
+// Read a list. If it is not a list, record the error and carry on with an empty one.
 function arr(x: Obj, key: string, errors: string[]): unknown[] {
   const v = x[key];
   if (!Array.isArray(v)) {
@@ -36,6 +41,7 @@ function arr(x: Obj, key: string, errors: string[]): unknown[] {
   return v;
 }
 
+// Collects all errors instead of stopping at the first, so they can be fixed together.
 export function validateSnapshot(
   x: unknown,
 ): { ok: true; snapshot: RulesSnapshot } | { ok: false; errors: string[] } {
@@ -55,6 +61,7 @@ export function validateSnapshot(
     const w = `deadlineRule ${r.id}`;
     seenRules.add(r.id);
     if (!DEADLINE_RULE_IDS.includes(r.id as never)) errors.push(`${w}: unknown rule id`);
+    // Each rule needs a positive length in days or hours.
     const hasDays = typeof r.days === 'number' && r.days > 0;
     const hasHours = typeof r.hours === 'number' && r.hours > 0;
     if (!hasDays && !hasHours) errors.push(`${w}: needs days or hours`);
@@ -92,9 +99,11 @@ export function validateSnapshot(
     if (typeof l.body !== 'string' || l.body.trim() === '') {
       errors.push(`${w}: body is empty`);
     } else {
+      // A misspelled placeholder would leave a gap in a real letter.
       for (const m of l.body.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)) {
         if (!PLACEHOLDERS.includes(m[1] as never)) errors.push(`${w}: unknown placeholder {{${m[1]}}}`);
       }
+      // With the valid placeholders removed, any brace left over is a typing mistake.
       const rest = l.body.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '');
       if (rest.includes('{') || rest.includes('}')) errors.push(`${w}: empty or unbalanced {{ }} braces`);
     }
@@ -104,6 +113,7 @@ export function validateSnapshot(
     for (const lang of LANGS) if (!seenLetters.has(`${k}/${lang}`)) errors.push(`letters: missing ${k}/${lang}`);
 
   // Benches
+  // A district can belong to only one bench, or the second appeal could go to the wrong office.
   const districtOwner = new Map<string, string>();
   for (const b of arr(x, 'benches', errors)) {
     if (!isObj(b) || typeof b.id !== 'string') {

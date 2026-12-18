@@ -1,6 +1,8 @@
+// Tests that bad rules data is rejected. Each one breaks a single thing in valid data.
 import { validateSnapshot } from './validate';
 import { makeSnapshot } from './fixtures';
 
+// The list of errors, or an empty list if the data is valid.
 const errs = (x: unknown) => {
   const r = validateSnapshot(x);
   return r.ok ? [] : r.errors;

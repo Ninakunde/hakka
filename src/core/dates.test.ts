@@ -1,3 +1,4 @@
+// Tests for date arithmetic and deadline calculation, including leap years and other time zones.
 import { addDays, daysBetween, todayIST, isDate } from './dates';
 import { computeDeadline, statusFor } from './deadlines';
 import { makeSnapshot } from './fixtures';
@@ -8,6 +9,7 @@ test('addDays across month end, year end, leap day', () => {
   expect(addDays('2028-02-25', 5)).toBe('2028-03-01');
 });
 
+// 8 pm UTC on 31 December is already 1:30 am on 1 January in India.
 test('todayIST at 2026-12-31T20:00:00Z returns 2027-01-01', () => {
   expect(todayIST(new Date('2026-12-31T20:00:00Z'))).toBe('2027-01-01');
 });

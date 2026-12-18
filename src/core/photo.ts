@@ -1,3 +1,4 @@
+// Makes photos of replies smaller before they are saved.
 /** Scale (w, h) down so the longest edge is at most `max`. Never scales up. */
 export function fitWithin(w: number, h: number, max: number): { w: number; h: number } {
   const s = Math.min(1, max / Math.max(w, h));
@@ -9,6 +10,7 @@ export async function compressPhoto(file: Blob, maxEdge = 1200, quality = 0.7): 
   try {
     const bmp = await createImageBitmap(file);
     const { w, h } = fitWithin(bmp.width, bmp.height, maxEdge);
+    // Redraw the photo at the smaller size, then save it as a JPEG.
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;

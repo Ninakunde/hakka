@@ -1,3 +1,4 @@
+// Screens for a person tracking their own case. NGO mode is separate, in src/ui/ngo.
 import { useState } from 'preact/hooks';
 import { currentStage, newCase, sortByDue } from '../../core/case';
 import { renderLetter } from '../../core/letters';
@@ -7,6 +8,7 @@ import { DetailsFields, emptyDraft, ProblemGrid, QuestionsFields, type Draft } f
 import { DeadlineBadge, Layout, MissingList } from '../shared/components';
 import { useApp } from '../shared/useApp';
 
+// '/case/' is 6 characters, so slice(6) leaves the case id.
 export function CitizenApp({ path, go }: { path: string; go: (to: string) => void }) {
   if (path.startsWith('/case/')) return <CaseDetail id={path.slice(6)} back="/" />;
   if (path === '/new') return <NewCase go={go} />;
@@ -14,6 +16,7 @@ export function CitizenApp({ path, go }: { path: string; go: (to: string) => voi
   return <Home />;
 }
 
+// Home: the list of cases, most urgent first.
 function Home() {
   const app = useApp();
   const rules = app.loaded?.rules;
@@ -53,6 +56,7 @@ function Home() {
   );
 }
 
+// New case in three steps: choose the problem, enter details, choose questions.
 function NewCase({ go }: { go: (to: string) => void }) {
   const app = useApp();
   const [step, setStep] = useState(0);
@@ -61,6 +65,7 @@ function NewCase({ go }: { go: (to: string) => void }) {
   const rules = app.loaded?.rules;
   if (!rules) return <Layout title="…" back="/">{null}</Layout>;
 
+  // Check that the letter can be written before saving. If not, list what is missing.
   const finish = async () => {
     const c = newCase(d!, app.today);
     const r = renderLetter('rti_application', c, rules, app.today);
@@ -104,6 +109,7 @@ function NewCase({ go }: { go: (to: string) => void }) {
   );
 }
 
+// Free legal aid contacts, taken from the rules data.
 function Help() {
   const app = useApp();
   const rules = app.loaded?.rules;

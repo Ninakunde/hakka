@@ -1,9 +1,11 @@
+// Tests that use the citizen app as a person would: tap, type, and check what appears.
 import { fireEvent, screen, waitFor, cleanup } from '@testing-library/preact';
 import { sampleCase } from '../../core/fixtures';
 import { renderApp, withEvents } from './helpers';
 
 afterEach(() => cleanup());
 
+// Type into the field with this name.
 const type = (name: string, value: string) =>
   fireEvent.input(document.querySelector(`[name="${name}"]`)!, { target: { value } });
 

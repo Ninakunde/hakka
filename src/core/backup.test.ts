@@ -1,3 +1,4 @@
+// Tests for saving, backing up and restoring cases. The first line supplies a fake browser database.
 import 'fake-indexeddb/auto';
 import { idbStore, memoryStore } from './store';
 import { backupDue, exportBackup, importBackup } from './backup';

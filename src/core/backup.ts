@@ -1,7 +1,9 @@
+// Save all cases to a file, and bring them back from one.
 import { validSequence, type Case, type CaseEvent, type EventType } from './case';
 import { daysBetween, isDate } from './dates';
 import type { CaseStore } from './store';
 
+// 'format' and 'version' let the app recognise its own files.
 export type BackupFile = { format: 'hakka-cases'; version: 1; exportedAt: string; cases: Case[] };
 
 const EVENT_TYPES: EventType[] = [
@@ -63,16 +65,19 @@ export async function importBackup(
   const res = { added: 0, updated: 0, skipped: 0, errors: [] as string[] };
   let data: unknown;
   try {
+    // First check: is it readable at all?
     data = JSON.parse(json);
   } catch {
     res.errors.push('not_json');
     return res;
   }
+  // Second check: is it a Hakka backup?
   if (!isObj(data) || data.format !== 'hakka-cases' || data.version !== 1 || !Array.isArray(data.cases)) {
     res.errors.push('not_hakka_backup');
     return res;
   }
   for (const c of data.cases) {
+    // Skip damaged cases but keep the good ones.
     if (!isCase(c)) {
       res.skipped++;
       continue;
@@ -81,6 +86,7 @@ export async function importBackup(
     if (!local) {
       await store.put(c);
       res.added++;
+    // Replace the local case only if the one in the file is newer, or is the same age with more events.
     } else if (c.updatedAt > local.updatedAt || (c.updatedAt === local.updatedAt && c.events.length > local.events.length)) {
       await store.put(c);
       res.updated++;
@@ -91,8 +97,10 @@ export async function importBackup(
   return res;
 }
 
+// Remind the user after 30 days without a backup.
 export const BACKUP_EVERY_DAYS = 30;
 
+// No reminder if there is nothing to back up.
 export function backupDue(lastBackupAt: string | null, caseCount: number, today: string): boolean {
   if (caseCount === 0) return false;
   if (!lastBackupAt) return true;

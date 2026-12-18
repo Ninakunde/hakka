@@ -10,6 +10,7 @@ import { loadRules } from './snapshot';
 import { validateSnapshot } from './validate';
 
 const rules = makeSnapshot();
+// Add several events in turn; stop if any is refused.
 function apply(c: Case, ...evs: CaseEvent[]): Case {
   for (const e of evs) {
     const r = addEvent(c, e, '2027-12-31', rules);

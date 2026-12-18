@@ -2,9 +2,12 @@
 import { newCase, type Case } from './case';
 import { DEADLINE_RULE_IDS, FEE_IDS, LANGS, LETTER_KINDS, type RulesSnapshot } from './types';
 
+// 'example.invalid' is an address that can never exist. The app shows a red warning when it sees it.
 const src = { sourceUrl: 'https://example.invalid/test', lastVerified: '2026-01-01' };
+// Make quick two-language text; the Marathi copy starts with म.
 const L = (s: string) => ({ en: s, mr: `म-${s}` });
 
+// Deliberately not the real legal periods.
 const FAKE_DAYS: Record<string, { days?: number; hours?: number }> = {
   pio_reply: { days: 10 },
   pio_reply_via_apio: { days: 15 },
@@ -24,6 +27,7 @@ const BODY: Record<string, string> = {
     'To {{bench_name}}, {{bench_address}}. {{applicant_name}}. Filed {{filed_date}}. Appeal {{first_appeal_date}}. Order {{faa_order_date}}.\n{{fee_line}}{{bpl_line}}',
 };
 
+// A complete, valid set of fake rules. Pass 'over' to change parts of it.
 export function makeSnapshot(over: Partial<RulesSnapshot> = {}): RulesSnapshot {
   return {
     version: 1,
@@ -48,6 +52,7 @@ export function makeSnapshot(over: Partial<RulesSnapshot> = {}): RulesSnapshot {
   };
 }
 
+// A made-up case for an invented person. Pass 'over' to change parts of it.
 export function sampleCase(over: Partial<Case> = {}): Case {
   return {
     ...newCase(

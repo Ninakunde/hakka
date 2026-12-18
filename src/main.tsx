@@ -1,3 +1,4 @@
+// Starting point: draws the app into the page and connects it to storage on this device.
 import { render } from 'preact';
 import { App } from './ui/App';
 import { idbStore } from './core/store';

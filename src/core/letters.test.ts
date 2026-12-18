@@ -1,3 +1,4 @@
+// Tests for letters, finding the right bench, and calendar files.
 import { addEvent, type Case, type CaseEvent } from './case';
 import { benchForDistrict, renderLetter } from './letters';
 import { toIcs } from './ics';
@@ -5,6 +6,7 @@ import { makeSnapshot, sampleCase } from './fixtures';
 
 const rules = makeSnapshot();
 
+// Add several events in turn; stop if any is refused.
 function apply(c: Case, ...evs: CaseEvent[]): Case {
   for (const e of evs) {
     const r = addEvent(c, e, '2027-12-31', rules);

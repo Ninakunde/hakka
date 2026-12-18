@@ -1,3 +1,4 @@
+// Tests for NGO mode, the PIN lock and photo resizing.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
@@ -8,6 +9,7 @@ import { memStorage, renderApp, withEvents } from './helpers';
 
 afterEach(() => cleanup());
 
+// Three cases with different urgency. Today is 2027-01-20 in these tests.
 const overdue = withEvents(sampleCase({ applicant: { name: 'Late Lata', address: 'x', district: 'Pune', isBpl: false } }), { type: 'filed', date: '2026-12-01', mode: 'post' });
 const soon = withEvents(sampleCase({ applicant: { name: 'Soon Sunil', address: 'x', district: 'Pune', isBpl: false } }), { type: 'filed', date: '2027-01-15', mode: 'post' });
 const safe = withEvents(
@@ -47,6 +49,7 @@ test('restore shows result counts', async () => {
   expect((await screen.findByTestId('restore-result')).textContent).toMatch(/1 new, 0 updated, 1 skipped/);
 });
 
+// Keeps the two modes independent, so a change to one cannot break the other.
 test('NGO code never imports citizen code', () => {
   const dir = join(__dirname, '..', 'ngo');
   for (const f of readdirSync(dir)) expect(readFileSync(join(dir, f), 'utf8')).not.toMatch(/from ['"][^'"]*citizen/);

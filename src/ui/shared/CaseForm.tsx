@@ -1,9 +1,12 @@
+// Form fields for a case, used by the citizen app, NGO mode and 'Edit details'.
 import type { Case } from '../../core/case';
 import type { Lang, ProblemTemplate } from '../../core/types';
 import { useApp } from './useApp';
 
+// A case that is still being filled in, before it has an id or any events.
 export type Draft = Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'events'>;
 
+// A blank form for the chosen problem.
 export function emptyDraft(problemId: string, lang: Lang): Draft {
   return {
     problemId,
@@ -15,6 +18,7 @@ export function emptyDraft(problemId: string, lang: Lang): Draft {
   };
 }
 
+// Large buttons for choosing what is stuck.
 export function ProblemGrid({ onPick }: { onPick: (p: ProblemTemplate) => void }) {
   const app = useApp();
   return (
@@ -29,6 +33,7 @@ export function ProblemGrid({ onPick }: { onPick: (p: ProblemTemplate) => void }
   );
 }
 
+// A labelled text box, with one or several lines.
 function Field(props: { label: string; value: string; onInput: (v: string) => void; multiline?: boolean; hint?: string; name: string }) {
   return (
     <label class="field">
@@ -43,6 +48,7 @@ function Field(props: { label: string; value: string; onInput: (v: string) => vo
   );
 }
 
+// A labelled tick box.
 function Check(props: { label: string; checked: boolean; onChange: (v: boolean) => void; name: string; hint?: string }) {
   return (
     <label class="check">
@@ -75,9 +81,11 @@ function DistrictSelect({ value, onChange }: { value: string; onChange: (v: stri
   );
 }
 
+// Who is applying and which office it goes to.
 export function DetailsFields({ d, set }: { d: Draft; set: (d: Draft) => void }) {
   const app = useApp();
   const problem = app.loaded?.rules.problems.find((p) => p.id === d.problemId);
+  // Each helper changes one field and copies the rest: applicant, authority, flags.
   const ap = (k: keyof Draft['applicant'], v: string | boolean) => set({ ...d, applicant: { ...d.applicant, [k]: v } });
   const au = (k: keyof Draft['authority'], v: string) => set({ ...d, authority: { ...d.authority, [k]: v } });
   const fl = (k: keyof Draft['flags'], v: boolean) => set({ ...d, flags: { ...d.flags, [k]: v } });
@@ -113,10 +121,12 @@ export function DetailsFields({ d, set }: { d: Draft; set: (d: Draft) => void })
   );
 }
 
+// What to ask the office: tap a ready-made question or type your own, one per line.
 export function QuestionsFields({ d, set }: { d: Draft; set: (d: Draft) => void }) {
   const app = useApp();
   const problem = app.loaded?.rules.problems.find((p) => p.id === d.problemId);
   const text = d.infoRequested.join('\n');
+  // Add a question unless it is already there.
   const add = (q: string) => !d.infoRequested.includes(q) && set({ ...d, infoRequested: [...d.infoRequested.filter((x) => x.trim()), q] });
   return (
     <div class="form">

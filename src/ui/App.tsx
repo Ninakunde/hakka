@@ -1,3 +1,4 @@
+// The outer frame of the app: PIN lock, crash protection, and choosing which screen to show.
 import { Component, type ComponentChildren } from 'preact';
 import { BackupButton } from './shared/Backup';
 import { useState } from 'preact/hooks';
@@ -7,6 +8,7 @@ import { NgoApp } from './ngo/NgoApp';
 import { Layout } from './shared/components';
 import { AppProvider, useApp, useRoute, type AppDeps } from './shared/useApp';
 
+// From outside in: shared data, then PIN lock, then crash guard, then the screens.
 export function App({ deps }: { deps: AppDeps }) {
   return (
     <AppProvider deps={deps}>
@@ -30,6 +32,7 @@ class Guard extends Component<{ children: ComponentChildren }, { failed: boolean
   }
 }
 
+// Shown after a crash. The backup button lets people save their cases.
 function Crashed({ onRetry }: { onRetry: () => void }) {
   const app = useApp();
   return (
@@ -43,6 +46,7 @@ function Crashed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+// Picks a screen from the address: settings, NGO mode, or the citizen app.
 function Router() {
   const [path, go] = useRoute();
   if (path === '/settings') return <Settings />;
@@ -50,6 +54,7 @@ function Router() {
   return <CitizenApp path={path} go={go} />;
 }
 
+// If a PIN is set, hide everything until it is entered correctly.
 export function PinGate({ children }: { children: ComponentChildren }) {
   const app = useApp();
   const [open, setOpen] = useState(!hasPin(app.storage));
@@ -76,6 +81,7 @@ export function PinGate({ children }: { children: ComponentChildren }) {
   );
 }
 
+// Set or remove the PIN.
 function Settings() {
   const app = useApp();
   const [pin, setPinText] = useState('');

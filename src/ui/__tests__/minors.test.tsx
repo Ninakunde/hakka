@@ -1,3 +1,4 @@
+// Screen tests for smaller fixes: backup messages, labels, keyboard access and fee hints.
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/preact';
 import { sampleCase } from '../../core/fixtures';
 import { memStorage, renderApp } from './helpers';

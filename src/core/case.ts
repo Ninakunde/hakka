@@ -1,7 +1,10 @@
+// The life of one RTI case: what has happened, what stage it is at, and what is due next.
+// Usual path: draft > filed > reply (or none) > first appeal > decision (or none) > second appeal > closed.
 import { computeDeadline, ruleDays, type Deadline } from './deadlines';
 import { addDays, isDate } from './dates';
 import type { DeadlineRule, DeadlineRuleId, Lang, RulesSnapshot } from './types';
 
+// Things the user can record. The '_marked' events mean the office did not respond in time.
 export type EventType =
   | 'filed'
   | 'reply_received'
@@ -12,6 +15,7 @@ export type EventType =
   | 'second_appeal_filed'
   | 'closed';
 
+// One recorded step. 'satisfied' is whether the reply or order solved the problem.
 export type CaseEvent = {
   type: EventType;
   date: string;
@@ -21,6 +25,7 @@ export type CaseEvent = {
   photoIds?: string[];
 };
 
+// Where the case stands. It is always worked out from the events and never stored.
 export type Stage =
   | 'draft'
   | 'awaiting_reply'
@@ -32,6 +37,7 @@ export type Stage =
   | 'awaiting_commission'
   | 'closed';
 
+// Everything saved about one person's case. It stays on this device.
 export type Case = {
   id: string;
   createdAt: string;
@@ -46,10 +52,12 @@ export type Case = {
   events: CaseEvent[];
 };
 
+// Start a case with a random id and no events.
 export function newCase(init: Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'events'>, now: string, nowIso: string = new Date().toISOString()): Case {
   return { ...init, id: crypto.randomUUID(), createdAt: now, updatedAt: nowIso, events: [] };
 }
 
+// The last event decides the stage.
 export function currentStage(c: Case): Stage {
   const last = c.events[c.events.length - 1];
   if (!last) return 'draft';
@@ -73,6 +81,7 @@ export function currentStage(c: Case): Stage {
   }
 }
 
+// Which events can come next at each stage. This stops steps being recorded out of order.
 export const ALLOWED: Record<Stage, EventType[]> = {
   draft: ['filed'],
   awaiting_reply: ['reply_received', 'no_reply_marked', 'closed'],
@@ -89,8 +98,10 @@ export function allowedEvents(c: Case): EventType[] {
   return ALLOWED[currentStage(c)];
 }
 
+// Reasons an event can be refused. The screen shows a message for each one.
 export type AddEventError = 'not_allowed' | 'before_previous' | 'in_future' | 'bad_date' | 'too_early';
 
+// Check an event, then return a new case that includes it. The original case is not changed.
 export function addEvent(
   c: Case,
   e: CaseEvent,
@@ -113,6 +124,7 @@ export function addEvent(
     if (due && e.date <= due) return { ok: false, error: 'too_early' };
   }
   const next: Case = { ...c, events: [...c.events, { ...e }], updatedAt: nowIso };
+  // Remember which rules applied at filing, so the app can warn if they change later.
   if (e.type === 'filed') next.rulesVersionAtFiling = rules.version;
   return { ok: true, case: next };
 }
@@ -127,6 +139,7 @@ export function undoLastEvent(c: Case, nowIso: string = new Date().toISOString()
 
 /** True if the events form a sequence the app could have produced (allowed order, valid ascending dates). */
 export function validSequence(events: CaseEvent[]): boolean {
+  // Replay the events one at a time from an empty case, checking each step.
   let c: Case = { events: [] } as unknown as Case;
   for (const e of events) {
     if (!isDate(e.date) || !ALLOWED[currentStage(c)].includes(e.type)) return false;
@@ -137,14 +150,17 @@ export function validSequence(events: CaseEvent[]): boolean {
   return true;
 }
 
+// The first event of a given type, if there is one.
 export const find = (c: Case, t: EventType) => c.events.find((e) => e.type === t);
 
+// Look up a deadline rule. The validator guarantees they all exist, so a missing one is a bug.
 function rule(rules: RulesSnapshot, id: DeadlineRuleId): DeadlineRule {
   const r = rules.deadlineRules.find((x) => x.id === id);
   if (!r) throw new Error(`rules snapshot missing ${id}`);
   return r;
 }
 
+// Which reply deadline applies. Life or liberty is checked first because it overrides the others.
 export function replyRuleId(c: Case): DeadlineRuleId {
   if (c.flags.lifeOrLiberty) return 'pio_reply_life_liberty';
   if (c.flags.viaApio) return 'pio_reply_via_apio';
@@ -176,6 +192,7 @@ export function nextDeadline(c: Case, rules: RulesSnapshot, today: string): Dead
       if (today > due) return computeDeadline('first_appeal', due, rule(rules, 'first_appeal_window'), today);
       return computeDeadline('reply', find(c, 'filed')!.date, rule(rules, replyRuleId(c)), today);
     }
+    // Count from the actual reply, or from the missed due date if there was none.
     case 'can_first_appeal': {
       const from = find(c, 'reply_received')?.date ?? replyDueDate(c, rules);
       return from ? computeDeadline('first_appeal', from, rule(rules, 'first_appeal_window'), today) : null;
@@ -185,6 +202,7 @@ export function nextDeadline(c: Case, rules: RulesSnapshot, today: string): Dead
       if (today > due) return computeDeadline('second_appeal', due, rule(rules, 'second_appeal_window'), today);
       return computeDeadline('faa_decision', find(c, 'first_appeal_filed')!.date, rule(rules, 'faa_decision'), today);
     }
+    // Same idea: count from the order, or from the date it was due.
     case 'can_second_appeal': {
       const from = find(c, 'faa_order_received')?.date ?? faaDueDate(c, rules);
       return from ? computeDeadline('second_appeal', from, rule(rules, 'second_appeal_window'), today) : null;
@@ -194,6 +212,7 @@ export function nextDeadline(c: Case, rules: RulesSnapshot, today: string): Dead
   }
 }
 
+// True if the rules data was updated after this case was filed.
 export function rulesChangedSinceFiling(c: Case, rules: RulesSnapshot): boolean {
   return c.rulesVersionAtFiling !== undefined && c.rulesVersionAtFiling !== rules.version;
 }
@@ -203,6 +222,7 @@ export function sortByDue(cases: Case[], rules: RulesSnapshot, today: string): {
   return cases
     .map((c) => {
       let d: Deadline | null = null;
+      // One damaged case must not stop the whole list from showing.
       try {
         d = nextDeadline(c, rules, today);
       } catch {

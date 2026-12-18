@@ -6,6 +6,7 @@ import { makeSnapshot, sampleCase } from './fixtures';
 
 const rules = makeSnapshot(); // fake: reply 10d, first appeal 20d, faa 12d, second 40d
 
+// Add several events in turn; stop if any is refused.
 function apply(c: Case, ...evs: CaseEvent[]): Case {
   for (const e of evs) {
     const r = addEvent(c, e, '2027-12-31', rules);

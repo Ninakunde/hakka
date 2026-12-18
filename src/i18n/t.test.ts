@@ -1,3 +1,4 @@
+// Tests for translation and its fallbacks.
 import { __tables, hasUnreviewed, loc, t } from './t';
 
 test('Marathi falls back to English, English falls back to key', () => {

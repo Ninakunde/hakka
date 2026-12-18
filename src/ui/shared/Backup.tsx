@@ -1,7 +1,9 @@
+// Buttons to save cases to a file and to restore them, plus the reminder.
 import { useState } from 'preact/hooks';
 import { backupDue, exportBackup, importBackup } from '../../core/backup';
 import { download, useApp } from './useApp';
 
+// Reminder shown when a backup is due.
 export function BackupBanner() {
   const app = useApp();
   if (!backupDue(app.lastBackupAt, app.cases.length, app.today)) return null;
@@ -13,6 +15,7 @@ export function BackupBanner() {
   );
 }
 
+// Counts as backed up only if the download could be created.
 export function BackupButton() {
   const app = useApp();
   const [failed, setFailed] = useState(false);
@@ -34,6 +37,7 @@ export function BackupButton() {
   );
 }
 
+// Read a chosen backup file and say how many cases were added, updated or skipped.
 export function RestoreButton() {
   const app = useApp();
   const [msg, setMsg] = useState<string | null>(null);

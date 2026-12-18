@@ -1,6 +1,8 @@
+// Tests for choosing between the website, saved and built-in copies of the rules.
 import { CACHE_KEY, isPlaceholder, loadRules } from './snapshot';
 import { makeSnapshot } from './fixtures';
 
+// Stand-in for the browser's localStorage.
 function memStorage(init: Record<string, string> = {}): Storage {
   const m = new Map(Object.entries(init));
   return {
@@ -14,6 +16,7 @@ function memStorage(init: Record<string, string> = {}): Storage {
     },
   };
 }
+// Fake networks: one that answers with the given data, one that is offline.
 const okFetch = (body: unknown) => (async () => new Response(JSON.stringify(body))) as unknown as typeof fetch;
 const failFetch = (async () => {
   throw new Error('offline');
